@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword, signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase/client";
 import { postSession } from "@/lib/auth/postSession";
+import GoogleIcon from "@/components/icons/GoogleIcon";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -108,7 +109,6 @@ export default function LoginForm() {
           </span>
         </button>
       </form>
-
       {/* Divider */}
       <div className="flex items-center gap-4">
         <div className="flex-1 h-[1px] bg-[#E5E5E5]" />

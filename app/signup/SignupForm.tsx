@@ -5,20 +5,30 @@ import {
   createUserWithEmailAndPassword,
   updateProfile,
   signInWithPopup,
+  sendEmailVerification,
 } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase/client";
 import { postSession } from "@/lib/auth/postSession";
+import GoogleIcon from "@/components/icons/GoogleIcon";
+import PasswordStrengthBar from "@/components/auth/PasswordStrengthBar";
+import { MIN_ACCEPTABLE_SCORE } from "@/lib/auth/passwordStrength";
 
 export default function SignupForm() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [password, setPassword] = useState("");
+  const [pwScore, setPwScore] = useState(0);
 
   async function signup(formData: FormData) {
     const password = String(formData.get("password"));
     const confirm = String(formData.get("confirm"));
     if (password !== confirm) {
       setError("Passwords don't match.");
+      return;
+    }
+    if (pwScore < MIN_ACCEPTABLE_SCORE) {
+      setError("Please choose a stronger password.");
       return;
     }
     setBusy(true);
@@ -32,8 +42,9 @@ export default function SignupForm() {
       await updateProfile(cred.user, {
         displayName: String(formData.get("name")),
       });
+      await sendEmailVerification(cred.user);
       await postSession(cred.user);
-      router.push("/");
+      router.push("/verify-email");
       router.refresh();
     } catch {
       setError("Could not create account (email may already be in use).");
@@ -102,7 +113,6 @@ export default function SignupForm() {
             </span>
           </div>
         </div>
-
         <div className="space-y-1.5">
           <label
             className="block font-label text-[10px] tracking-[0.15em] uppercase font-semibold text-[#0A0A0A] mb-1"
@@ -117,6 +127,8 @@ export default function SignupForm() {
               type="password"
               required
               minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="w-full bg-[#FAFAFA] border border-[#CCCCCC] px-4 py-3.5 pr-10 text-sm text-[#0A0A0A] placeholder-[#999999] focus:border-[#0A0A0A] focus:outline-none transition-colors rounded-none"
               placeholder="••••••••"
             />
@@ -124,6 +136,7 @@ export default function SignupForm() {
               key
             </span>
           </div>
+          <PasswordStrengthBar password={password} onScore={setPwScore} />
         </div>
 
         <div className="space-y-1.5">
@@ -148,7 +161,6 @@ export default function SignupForm() {
             </span>
           </div>
         </div>
-
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-600 text-xs p-3 rounded-none font-body">
             {error}
@@ -157,7 +169,7 @@ export default function SignupForm() {
 
         <button
           type="submit"
-          disabled={busy}
+          disabled={busy || pwScore < MIN_ACCEPTABLE_SCORE}
           className="w-full bg-[#0A0A0A] hover:bg-[#222222] text-white py-4 font-label text-xs tracking-[0.2em] uppercase font-semibold transition-all duration-200 rounded-none flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
         >
           {busy ? "CREATING..." : "CREATE ACCOUNT"}
