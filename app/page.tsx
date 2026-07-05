@@ -26,18 +26,18 @@ export default async function Home() {
       <section className="relative h-[calc(100vh-90px)] overflow-hidden border-b border-on-surface/15 bg-white grid grid-cols-1 md:grid-cols-[42%_58%]">
         {/* LEFT — Text content on solid white */}
         <div className="relative z-10 flex flex-col justify-center bg-white px-6 py-10 md:px-10 lg:pl-20 lg:pr-12">
-          <p className="font-label text-[10px] uppercase tracking-[0.42em] text-on-surface/50 mb-5">
+          <p className="font-label text-[10px] uppercase tracking-[0.42em] text-on-surface/50 mb-5 reveal delay-100">
             EST. 2021 — AMMAN
           </p>
-          <h1 className="font-headline text-[64px] sm:text-[80px] md:text-[96px] lg:text-[110px] xl:text-[120px] font-black uppercase tracking-normal leading-[0.82] mb-8 text-on-surface">
+          <h1 className="font-headline text-[64px] sm:text-[80px] md:text-[96px] lg:text-[110px] xl:text-[120px] font-black uppercase tracking-normal leading-[0.82] mb-8 text-on-surface reveal delay-200">
             EIGHTY<br />FIVE<br />ELEVEN
           </h1>
-          <p className="font-body text-[15px] md:text-[16px] lg:text-[17px] text-on-surface/75 max-w-[380px] mb-10 leading-[1.65]">
+          <p className="font-body text-[15px] md:text-[16px] lg:text-[17px] text-on-surface/75 max-w-[380px] mb-10 leading-[1.65] reveal delay-300">
             Advocates of the sneaker streetwear culture.
             High-fashion editorial meets street culture in
             the heart of Jordan.
           </p>
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col sm:flex-row gap-3 reveal delay-400">
             <Link
               href="/shop"
               className="inline-flex h-[52px] min-w-[180px] items-center justify-center bg-on-surface text-surface font-label text-[11px] uppercase tracking-[0.18em] px-7 hover:bg-primary hover:text-on-surface transition-colors duration-300 rounded-[4px] max-w-max font-bold"
@@ -89,7 +89,7 @@ export default async function Home() {
       {/* FEATURED DROPS */}
       <section className="px-6 md:px-10 lg:px-20 py-28 bg-surface">
         {/* Section header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4 reveal">
           <div>
             <p className="font-label text-[10px] uppercase tracking-[0.3em] text-on-surface/40 mb-3">
               LATEST ARRIVALS
@@ -107,7 +107,7 @@ export default async function Home() {
           </Link>
         </div>
         {/* Thin rule */}
-        <div className="w-full h-px bg-on-surface/10 mb-14" />
+        <div className="w-full h-px bg-on-surface/10 mb-14 reveal" />
 
         {/* Product grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 md:gap-9">
@@ -115,7 +115,9 @@ export default async function Home() {
             <Link
               key={p.slug}
               href={`/product/${p.slug}`}
-              className="group relative flex flex-col bg-white rounded-2xl overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_60px_rgba(0,0,0,0.1)] hover:-translate-y-1.5 transition-all duration-500 ease-out"
+              className={`group relative flex flex-col bg-white rounded-2xl overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_60px_rgba(0,0,0,0.1)] hover:-translate-y-1.5 transition-all duration-500 ease-out reveal-scale ${
+                i === 1 ? "delay-150" : i === 2 ? "delay-300" : ""
+              }`}
             >
               {/* Accent line — reveals on hover */}
               <div className="absolute top-0 left-0 right-0 h-[3px] bg-primary scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left z-20" />
@@ -171,14 +173,16 @@ export default async function Home() {
 
       {/* MORE THAN A SHOP */}
       <section className="px-6 md:px-10 lg:px-20 py-24 border-t border-on-surface/15 bg-surface">
-        <h2 className="font-headline text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter text-on-surface mb-16">
+        <h2 className="font-headline text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter text-on-surface mb-16 reveal">
           MORE THAN A SHOP
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
           {services.map((s, i) => (
             <div
               key={s.id}
-              className="flex items-start gap-6 group cursor-default pb-8 border-b border-on-surface/10"
+              className={`flex items-start gap-6 group cursor-default pb-8 border-b border-on-surface/10 ${
+                i % 2 === 0 ? "reveal-left" : "reveal-right delay-150"
+              }`}
             >
               <span className="font-headline text-4xl font-bold text-primary leading-none">
                 {String(i + 1).padStart(2, "0")}
@@ -192,7 +196,7 @@ export default async function Home() {
             </div>
           ))}
         </div>
-        <div className="mt-12">
+        <div className="mt-12 reveal">
           <Link
             href="/services"
             className="inline-flex items-center justify-center border border-on-surface text-on-surface font-label text-xs uppercase tracking-widest px-8 py-4 hover:border-primary hover:text-primary transition-colors duration-300 rounded"
@@ -203,21 +207,23 @@ export default async function Home() {
       </section>
 
       {/* STORE LOCATOR */}
-      <section className="px-6 md:px-10 lg:px-20 py-32 bg-[#09090b] text-[#fafaf9] flex flex-col items-center text-center">
-        <h2 className="font-headline text-4xl md:text-5xl lg:text-7xl font-black uppercase tracking-tighter mb-8 leading-tight">
+      <section className="px-6 md:px-10 lg:px-20 py-32 bg-[#09090b] text-[#fafaf9] flex flex-col items-center text-center overflow-hidden">
+        <h2 className="font-headline text-4xl md:text-5xl lg:text-7xl font-black uppercase tracking-tighter mb-8 leading-tight reveal-scale">
           VISIT US — SWEFIEH VILLAGE<br />AMMAN · JORDAN
         </h2>
-        <p className="font-label text-sm uppercase tracking-widest text-[#fafaf9]/70 mb-12 max-w-lg">
+        <p className="font-label text-sm uppercase tracking-widest text-[#fafaf9]/70 mb-12 max-w-lg reveal-scale delay-150">
           Experience the curation in person. Open daily from 12:00 PM to 10:00 PM.
         </p>
-        <a
-          href="https://maps.google.com/?cid=15121294295697539889"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center justify-center bg-[#fafaf9] text-[#09090b] font-label text-xs uppercase tracking-widest px-8 py-4 hover:bg-primary hover:text-white transition-colors duration-300 rounded"
-        >
-          OPEN IN GOOGLE MAPS <span className="material-symbols-outlined ml-2 text-sm">arrow_forward</span>
-        </a>
+        <div className="reveal-scale delay-300">
+          <a
+            href="https://maps.google.com/?cid=15121294295697539889"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center bg-[#fafaf9] text-[#09090b] font-label text-xs uppercase tracking-widest px-8 py-4 hover:bg-primary hover:text-white transition-colors duration-300 rounded"
+          >
+            OPEN IN GOOGLE MAPS <span className="material-symbols-outlined ml-2 text-sm">arrow_forward</span>
+          </a>
+        </div>
       </section>
     </main>
   );
