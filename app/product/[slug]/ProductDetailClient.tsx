@@ -110,8 +110,8 @@ export default function ProductDetailClient({ product, related }: ProductDetailC
     <div className="w-full">
       {/* 3D AR Viewer Mock Modal */}
       {is3DOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="relative w-full max-w-3xl bg-white border border-[#E5E5E5] p-8 flex flex-col items-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-4">
+          <div className="relative max-h-[92svh] w-full max-w-3xl overflow-y-auto bg-white border border-[#E5E5E5] p-5 sm:p-8 flex flex-col items-center">
             <button
               onClick={() => setIs3DOpen(false)}
               className="absolute right-4 top-4 text-black hover:opacity-70 transition-opacity"
@@ -159,9 +159,9 @@ export default function ProductDetailClient({ product, related }: ProductDetailC
       )}
 
       {/* Main product display section */}
-      <section className="flex flex-col lg:flex-row min-h-[700px] border-b border-[#E5E5E5]">
+      <section className="flex flex-col lg:flex-row lg:min-h-[700px] border-b border-[#E5E5E5]">
         {/* LEFT: images */}
-        <div className="w-full lg:w-1/2 p-6 md:p-8 flex flex-col gap-4 border-r border-[#E5E5E5] bg-white">
+        <div className="w-full lg:w-1/2 p-4 sm:p-6 md:p-8 flex flex-col gap-3 sm:gap-4 lg:border-r border-[#E5E5E5] bg-white">
           {/* Main Display Image */}
           <div className="aspect-square bg-white border border-[#E5E5E5] w-full relative flex items-center justify-center group overflow-hidden">
             <Image
@@ -169,12 +169,12 @@ export default function ProductDetailClient({ product, related }: ProductDetailC
               alt={product.name}
               fill
               priority
-              className="object-contain p-8 md:p-12 transition-transform duration-500 group-hover:scale-105"
+              className="object-contain p-4 sm:p-8 md:p-12 transition-transform duration-500 group-hover:scale-105"
             />
             {/* View in 3D Action */}
             <button
               onClick={() => setIs3DOpen(true)}
-              className="absolute bottom-6 right-6 bg-[#c8ff00] text-[#0A0A0A] hover:bg-black hover:text-white px-4 py-2 text-[10px] font-label font-bold uppercase tracking-widest transition-all duration-300 flex items-center gap-1.5 shadow-[0_4px_12px_rgba(0,0,0,0.08)]"
+              className="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 bg-[#c8ff00] text-[#0A0A0A] hover:bg-black hover:text-white px-3 sm:px-4 py-2 text-[9px] sm:text-[10px] font-label font-bold uppercase tracking-widest transition-all duration-300 flex items-center gap-1.5 shadow-[0_4px_12px_rgba(0,0,0,0.08)]"
             >
               <span className="material-symbols-outlined text-[14px]">view_in_ar</span>
               VIEW IN 3D
@@ -182,7 +182,7 @@ export default function ProductDetailClient({ product, related }: ProductDetailC
           </div>
 
           {/* Thumbnails row */}
-          <div className="grid grid-cols-4 gap-4 h-24">
+          <div className="grid grid-cols-4 gap-2 sm:gap-4 h-20 sm:h-24">
             {images.map((img, idx) => {
               const isActive = idx === activeImageIdx;
               const isLast = idx === 3;
@@ -223,7 +223,7 @@ export default function ProductDetailClient({ product, related }: ProductDetailC
         </div>
 
         {/* RIGHT: meta information and selectors */}
-        <div className="w-full lg:w-1/2 p-6 md:p-12 lg:p-16 flex flex-col justify-center bg-white">
+        <div className="w-full lg:w-1/2 p-5 sm:p-6 md:p-12 lg:p-16 flex flex-col justify-center bg-white">
           {/* Status Badges */}
           <div className="flex flex-wrap gap-2 mb-6">
             <span className="bg-black text-white text-[9px] font-label font-bold uppercase tracking-widest px-3 py-1.5">
@@ -235,7 +235,7 @@ export default function ProductDetailClient({ product, related }: ProductDetailC
           </div>
 
           {/* Title */}
-          <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter leading-[0.9] text-black mb-6">
+          <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-normal leading-[0.95] text-black mb-6">
             {product.name}
           </h1>
 
@@ -272,7 +272,7 @@ export default function ProductDetailClient({ product, related }: ProductDetailC
             </div>
 
             {/* Custom grids representing standard sizes */}
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
               {product.variants.map(v => {
                 const isSelected = selectedVariant?.id === v.id;
                 const soldOut = v.stock <= 0;
@@ -306,9 +306,9 @@ export default function ProductDetailClient({ product, related }: ProductDetailC
           </div>
 
           {/* Quantity Selector & Add to Cart */}
-          <div className="flex gap-4 mb-4">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-4">
             {/* Quantity */}
-            <div className="flex border border-[#E5E5E5] h-14 bg-white items-center shrink-0">
+            <div className="flex w-full sm:w-auto border border-[#E5E5E5] h-14 bg-white items-center shrink-0">
               <button
                 type="button"
                 disabled={quantity <= 1}
@@ -317,7 +317,7 @@ export default function ProductDetailClient({ product, related }: ProductDetailC
               >
                 -
               </button>
-              <span className="w-10 text-center font-mono text-xs font-bold text-black">
+              <span className="flex-1 sm:w-10 text-center font-mono text-xs font-bold text-black">
                 {quantity}
               </span>
               <button
@@ -359,7 +359,7 @@ export default function ProductDetailClient({ product, related }: ProductDetailC
           </a>
 
           {/* Trust Badges */}
-          <div className="grid grid-cols-3 gap-2 pt-6 border-t border-[#E5E5E5] mb-8 text-center">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-3 min-[420px]:gap-2 pt-6 border-t border-[#E5E5E5] mb-8 text-center">
             <div className="flex flex-col items-center justify-start">
               <span className="material-symbols-outlined text-[20px] text-black mb-1">
                 verified
@@ -456,7 +456,7 @@ export default function ProductDetailClient({ product, related }: ProductDetailC
       {/* Related Products Grid */}
       {related.length > 0 && (
         <section className="p-6 md:p-12 lg:p-16 bg-[#F9F9F9]">
-          <h2 className="font-display text-3xl md:text-4xl font-black uppercase tracking-tighter text-black mb-10 text-center sm:text-left">
+          <h2 className="font-display text-3xl md:text-4xl font-black uppercase tracking-normal text-black mb-10 text-center sm:text-left">
             YOU MIGHT ALSO LIKE
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">

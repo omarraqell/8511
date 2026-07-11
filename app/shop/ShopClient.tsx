@@ -140,23 +140,23 @@ export default function ShopClient({ initialProducts }: ShopClientProps) {
   const activeFiltersCount = selectedBrands.length + selectedSizes.length + (maxPrice < 1500 ? 1 : 0);
 
   return (
-    <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-10 flex flex-col gap-10 bg-white">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 py-8 md:py-10 flex flex-col gap-8 md:gap-10 bg-white">
       
       {/* Page Title & Breadcrumbs */}
       <div className="space-y-2">
         <div className="text-[10px] font-label font-bold uppercase tracking-[0.2em] text-[#888888]">
           HOME / SHOP ALL
         </div>
-        <h1 className="font-display text-7xl md:text-8xl font-black uppercase tracking-tighter text-[#0A0A0A] leading-none">
+        <h1 className="font-display text-5xl sm:text-7xl md:text-8xl font-black uppercase tracking-normal text-[#0A0A0A] leading-none">
           SHOP ALL
         </h1>
       </div>
 
       {/* Main Layout Grid */}
-      <div className="flex flex-col lg:flex-row gap-12 items-start">
+      <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
         
         {/* Left Side: Filter Sidebar (1/4 width) */}
-        <aside className="w-full lg:w-[240px] shrink-0 space-y-10 border-r border-[#E5E5E5] pr-8 pb-10 lg:pb-0">
+        <aside className="w-full lg:w-[240px] shrink-0 space-y-8 lg:space-y-10 border-b lg:border-b-0 lg:border-r border-[#E5E5E5] pb-8 lg:pb-0 lg:pr-8">
           
           {/* BRANDS Section */}
           <div className="space-y-4">
@@ -196,7 +196,7 @@ export default function ShopClient({ initialProducts }: ShopClientProps) {
             <h3 className="font-label text-xs tracking-[0.15em] uppercase text-[#0A0A0A] font-black">
               SIZE (US)
             </h3>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-4 sm:grid-cols-8 lg:grid-cols-4 gap-2">
               {["7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5"].map((size) => {
                 const isSelected = selectedSizes.includes(size);
                 return (
@@ -255,7 +255,7 @@ export default function ShopClient({ initialProducts }: ShopClientProps) {
         <div className="flex-grow w-full space-y-6">
           
           {/* Active Filters & Sort Row */}
-          <div className="border border-[#E5E5E5] bg-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="border border-[#E5E5E5] bg-white p-3 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             
             {/* Filter Pills */}
             <div className="flex flex-wrap items-center gap-2">
@@ -321,13 +321,13 @@ export default function ShopClient({ initialProducts }: ShopClientProps) {
             </div>
 
             {/* Sort Selection Dropdown */}
-            <div className="flex items-center gap-2 self-end md:self-auto font-label text-xs tracking-wider uppercase font-semibold text-[#0A0A0A]">
+            <div className="flex w-full flex-wrap items-center justify-between gap-2 md:w-auto md:justify-start font-label text-xs tracking-wider uppercase font-semibold text-[#0A0A0A]">
               <span>SORT BY:</span>
-              <div className="relative">
+              <div className="relative min-w-0 flex-1 md:flex-none">
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-transparent font-black pr-6 focus:outline-none appearance-none cursor-pointer"
+                  className="w-full bg-transparent font-black pr-6 focus:outline-none appearance-none cursor-pointer"
                 >
                   <option value="newest">NEWEST ARRIVALS</option>
                   <option value="price_asc">PRICE: LOW TO HIGH</option>
@@ -347,7 +347,7 @@ export default function ShopClient({ initialProducts }: ShopClientProps) {
               No products found matching the criteria. Try clearing some filters.
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
               {paginatedProducts.map((p) => {
                 const price = Number(p.basePrice);
                 const originalPrice = price * 1.15;
@@ -426,7 +426,7 @@ export default function ShopClient({ initialProducts }: ShopClientProps) {
                     </div>
 
                     {/* Product Info */}
-                    <div className="p-4 space-y-2 border-t border-[#E5E5E5]">
+                    <div className="p-3 sm:p-4 space-y-2 border-t border-[#E5E5E5]">
                       {/* Brand */}
                       <span className="block font-label text-[8px] tracking-[0.2em] text-[#999999] uppercase font-bold">
                         {p.brand.name}
@@ -439,7 +439,7 @@ export default function ShopClient({ initialProducts }: ShopClientProps) {
 
                       {/* Price Row */}
                       <div className="flex items-baseline gap-2 pt-1">
-                        <span className="font-display text-lg font-black text-[#0A0A0A]">
+                        <span className="font-display text-base sm:text-lg font-black text-[#0A0A0A]">
                           ${price.toFixed(0)}
                         </span>
                         <span className="font-mono text-[11px] text-[#AAAAAA] line-through">

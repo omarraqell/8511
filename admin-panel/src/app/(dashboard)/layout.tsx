@@ -32,7 +32,7 @@ export default async function AdminDashboardLayout({
         <AdminHeader onLogout={handleLogout} />
 
         {/* Main Page Content */}
-        <main className="flex-grow flex flex-col bg-[#F9F9F9] pt-[144px] lg:pt-[72px]">
+        <main className="flex-grow flex flex-col bg-[#F9F9F9] pt-[152px] md:pt-[144px] lg:pt-[72px]">
           {children}
         </main>
       </div>

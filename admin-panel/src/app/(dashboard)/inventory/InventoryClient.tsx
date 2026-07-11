@@ -102,16 +102,16 @@ export default function InventoryClient({ initialVariants }: InventoryClientProp
   });
 
   return (
-    <div className="p-8 md:p-12 flex-grow flex flex-col gap-8 bg-[#F9F9F9]">
+    <div className="p-4 sm:p-6 lg:p-12 flex-grow flex flex-col gap-6 lg:gap-8 bg-[#F9F9F9]">
       {/* Title */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-        <h1 className="font-display text-6xl md:text-7xl font-black uppercase tracking-tighter text-[#0A0A0A] leading-[0.85] flex flex-col">
+        <h1 className="font-display text-4xl sm:text-5xl md:text-7xl font-black uppercase tracking-normal text-[#0A0A0A] leading-[0.9] md:leading-[0.85] flex flex-col">
           <span>INVENTORY</span>
           <span>CONTROL</span>
         </h1>
 
         {/* Search */}
-        <div className="relative w-64 md:w-80">
+        <div className="relative w-full sm:w-72 md:w-80">
           <span className="material-symbols-outlined absolute left-3.5 top-3.5 text-[#999999] text-[18px]">
             search
           </span>
@@ -126,9 +126,9 @@ export default function InventoryClient({ initialVariants }: InventoryClientProp
       </div>
 
       {/* Stats Cards Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
         {/* SKU Count */}
-        <div className="bg-white border border-[#E5E5E5] p-6 rounded-none flex flex-col justify-between h-[120px]">
+        <div className="bg-white border border-[#E5E5E5] p-5 sm:p-6 rounded-none flex flex-col justify-between min-h-[112px] sm:h-[120px]">
           <span className="font-label text-[10px] tracking-[0.15em] uppercase text-[#888888] font-bold">
             TOTAL SKU COUNT
           </span>
@@ -138,7 +138,7 @@ export default function InventoryClient({ initialVariants }: InventoryClientProp
         </div>
 
         {/* Low Stock Items */}
-        <div className="bg-white border border-[#E5E5E5] p-6 rounded-none flex flex-col justify-between h-[120px]">
+        <div className="bg-white border border-[#E5E5E5] p-5 sm:p-6 rounded-none flex flex-col justify-between min-h-[112px] sm:h-[120px]">
           <span className="font-label text-[10px] tracking-[0.15em] uppercase text-[#888888] font-bold">
             LOW STOCK ITEMS
           </span>
@@ -155,7 +155,7 @@ export default function InventoryClient({ initialVariants }: InventoryClientProp
         </div>
 
         {/* Capacity Bar */}
-        <div className="bg-white border border-[#E5E5E5] p-6 rounded-none flex flex-col justify-between h-[120px]">
+        <div className="bg-white border border-[#E5E5E5] p-5 sm:p-6 rounded-none flex flex-col justify-between min-h-[112px] sm:h-[120px] sm:col-span-2 xl:col-span-1">
           <div className="flex justify-between items-center">
             <span className="font-label text-[10px] tracking-[0.15em] uppercase text-[#888888] font-bold">
               WAREHOUSE CAPACITY
@@ -187,24 +187,24 @@ export default function InventoryClient({ initialVariants }: InventoryClientProp
       </div>
 
       {/* Inventory Table */}
-      <div className="bg-white border border-[#E5E5E5] rounded-none overflow-hidden flex-1">
+      <div className="bg-white border border-[#E5E5E5] rounded-none overflow-hidden flex-1 max-w-full">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[800px]">
+          <table className="w-full text-left border-collapse min-w-[760px]">
             <thead>
               <tr className="bg-white border-b border-[#E5E5E5] font-label text-[10px] tracking-[0.15em] uppercase text-[#888888] font-bold">
-                <th className="px-8 py-5">SKU</th>
-                <th className="px-8 py-5">PRODUCT NAME</th>
-                <th className="px-8 py-5">SIZE (US/EU)</th>
-                <th className="px-8 py-5">CURRENT STOCK</th>
-                <th className="px-8 py-5">CAPACITY LIMIT</th>
-                <th className="px-8 py-5">STATUS</th>
-                <th className="px-8 py-5 text-right">QUICK ADJUST</th>
+                <th className="px-4 lg:px-8 py-5">SKU</th>
+                <th className="px-4 lg:px-8 py-5">PRODUCT NAME</th>
+                <th className="px-4 lg:px-8 py-5">SIZE</th>
+                <th className="px-4 lg:px-8 py-5">STOCK</th>
+                <th className="px-4 lg:px-8 py-5">CAPACITY</th>
+                <th className="px-4 lg:px-8 py-5">STATUS</th>
+                <th className="px-4 lg:px-8 py-5 text-right">ADJUST</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5E5E5]">
               {filteredVariants.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-8 py-16 text-center text-[#999999] font-body text-sm">
+                  <td colSpan={7} className="px-4 lg:px-8 py-16 text-center text-[#999999] font-body text-sm">
                     No inventory records found.
                   </td>
                 </tr>
@@ -219,12 +219,12 @@ export default function InventoryClient({ initialVariants }: InventoryClientProp
                   return (
                     <tr key={v.id} className="hover:bg-[#FAFAFA] transition-colors">
                       {/* SKU */}
-                      <td className="px-8 py-4 font-mono text-xs text-[#0A0A0A]/70">
+                      <td className="px-4 lg:px-8 py-4 font-mono text-xs text-[#0A0A0A]/70">
                         {v.sku}
                       </td>
 
                       {/* Product Name */}
-                      <td className="px-8 py-4">
+                      <td className="px-4 lg:px-8 py-4">
                         <span className="font-display text-[15px] font-bold text-[#0A0A0A] uppercase block">
                           {v.product.name}
                         </span>
@@ -234,22 +234,22 @@ export default function InventoryClient({ initialVariants }: InventoryClientProp
                       </td>
 
                       {/* Size */}
-                      <td className="px-8 py-4 font-mono text-[13px] font-bold text-[#0A0A0A]">
+                      <td className="px-4 lg:px-8 py-4 font-mono text-[13px] font-bold text-[#0A0A0A]">
                         {v.sizeEu}
                       </td>
 
                       {/* Stock units */}
-                      <td className="px-8 py-4 font-mono text-[13px] font-bold text-[#0A0A0A]">
+                      <td className="px-4 lg:px-8 py-4 font-mono text-[13px] font-bold text-[#0A0A0A]">
                         {v.stock}
                       </td>
 
                       {/* Capacity limit */}
-                      <td className="px-8 py-4 font-mono text-[13px] text-[#888888]">
+                      <td className="px-4 lg:px-8 py-4 font-mono text-[13px] text-[#888888]">
                         {capacityLimit}
                       </td>
 
                       {/* Status */}
-                      <td className="px-8 py-4">
+                      <td className="px-4 lg:px-8 py-4">
                         {isLow ? (
                           <span className="bg-[#c8ff00] text-[#0A0A0A] text-[9px] font-bold uppercase tracking-wider px-2.5 py-1">
                             Low Stock
@@ -262,7 +262,7 @@ export default function InventoryClient({ initialVariants }: InventoryClientProp
                       </td>
 
                       {/* Quick Adjust */}
-                      <td className="px-8 py-4 text-right">
+                      <td className="px-4 lg:px-8 py-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <div className="flex border border-[#E5E5E5] overflow-hidden">
                             <button

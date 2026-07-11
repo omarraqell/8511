@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/lib/toast";
 
 interface SidebarNavProps {
@@ -14,11 +14,27 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
   const pathname = usePathname();
   const { showToast } = useToast();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileNotificationsOpen, setMobileNotificationsOpen] = useState(false);
+  const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
+  const mobileActionsRef = useRef<HTMLDivElement>(null);
 
   // Helper to determine if route is active
   const isProductsActive = pathname === "/" || pathname.startsWith("/products");
   const isInventoryActive = pathname === "/inventory";
   const isInquiriesActive = pathname === "/inquiries";
+
+  useEffect(() => {
+    function handlePointerDown(event: MouseEvent) {
+      if (!mobileActionsRef.current?.contains(event.target as Node)) {
+        setMobileNotificationsOpen(false);
+        setMobileProfileOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => document.removeEventListener("mousedown", handlePointerDown);
+  }, []);
 
   const linkClass = (isActive: boolean) =>
     `flex items-center gap-3 px-4 py-2.5 font-label text-xs tracking-[0.15em] uppercase font-semibold transition-all rounded-none ${
@@ -27,29 +43,16 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
         : "text-[#555555] hover:bg-[#FAFAFA] hover:text-[#0A0A0A]"
     }`;
 
-  return (
-    <aside className="w-full md:w-64 bg-white text-[#0A0A0A] flex flex-col border-r border-[#E5E5E5] shrink-0 md:sticky md:top-0 md:h-screen z-20 overflow-hidden">
-      {/* Brand Logo Header */}
-      <div className="px-6 py-5 border-b border-[#E5E5E5] flex justify-start items-center">
-        <Link href="/" aria-label="Eighty Five Eleven home" className="hover:opacity-80 transition-opacity block w-full">
-          <Image
-            src="/logo.png"
-            alt="Eighty Five Eleven"
-            width={200}
-            height={70}
-            className="h-[56px] w-auto object-contain"
-            style={{ filter: "invert(1)" }}
-            priority
-          />
-        </Link>
-      </div>
-
-      {/* Nav Menu */}
+  const navContent = (
+    <>
       <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto min-h-0 select-none">
         <Link
           href="/"
           className={linkClass(false)}
-          onClick={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.preventDefault();
+            setMobileOpen(false);
+          }}
         >
           <span className="material-symbols-outlined text-[18px]">dashboard</span> Dashboard
         </Link>
@@ -57,6 +60,7 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
         <Link
           href="/"
           className={linkClass(isProductsActive)}
+          onClick={() => setMobileOpen(false)}
         >
           <span className="material-symbols-outlined text-[18px]">inventory_2</span> Products
         </Link>
@@ -64,6 +68,7 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
         <Link
           href="/inventory"
           className={linkClass(isInventoryActive)}
+          onClick={() => setMobileOpen(false)}
         >
           <span className="material-symbols-outlined text-[18px]">list_alt</span> Inventory
         </Link>
@@ -71,6 +76,7 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
         <Link
           href="/inquiries"
           className={linkClass(isInquiriesActive)}
+          onClick={() => setMobileOpen(false)}
         >
           <span className="material-symbols-outlined text-[18px]">mail</span> Inquiries
         </Link>
@@ -78,7 +84,10 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
         <Link
           href="#"
           className={linkClass(false)}
-          onClick={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.preventDefault();
+            setMobileOpen(false);
+          }}
         >
           <span className="material-symbols-outlined text-[18px]">sell</span> Drops
         </Link>
@@ -86,7 +95,10 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
         <Link
           href="#"
           className={linkClass(false)}
-          onClick={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.preventDefault();
+            setMobileOpen(false);
+          }}
         >
           <span className="material-symbols-outlined text-[18px]">shopping_cart</span> Orders
         </Link>
@@ -94,7 +106,10 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
         <Link
           href="#"
           className={linkClass(false)}
-          onClick={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.preventDefault();
+            setMobileOpen(false);
+          }}
         >
           <span className="material-symbols-outlined text-[18px]">group</span> Customers
         </Link>
@@ -102,7 +117,10 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
         <Link
           href="#"
           className={linkClass(false)}
-          onClick={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.preventDefault();
+            setMobileOpen(false);
+          }}
         >
           <span className="material-symbols-outlined text-[18px]">monitoring</span> Analytics
         </Link>
@@ -119,7 +137,6 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
         </div>
       </nav>
 
-      {/* Bottom Actions */}
       <div className="p-4 border-t border-[#E5E5E5]">
         <button
           onClick={() => setShowLogoutModal(true)}
@@ -128,6 +145,143 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
           <span className="material-symbols-outlined text-[14px]">logout</span> LOG OUT
         </button>
       </div>
+    </>
+  );
+
+  return (
+    <>
+      <div className="fixed top-0 left-0 right-0 z-50 flex h-16 items-center justify-between border-b border-[#E5E5E5] bg-white px-4 md:hidden">
+        <Link href="/" aria-label="Eighty Five Eleven admin home" className="flex min-w-0 items-center">
+          <Image
+            src="/logo.png"
+            alt="Eighty Five Eleven"
+            width={160}
+            height={56}
+            className="h-10 w-auto object-contain"
+            style={{ filter: "invert(1)" }}
+            priority
+          />
+        </Link>
+        <div ref={mobileActionsRef} className="flex items-center gap-1.5">
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Notifications"
+              aria-expanded={mobileNotificationsOpen}
+              onClick={() => {
+                setMobileNotificationsOpen((open) => !open);
+                setMobileProfileOpen(false);
+              }}
+              className="flex h-10 w-10 items-center justify-center text-[#0A0A0A] hover:opacity-75"
+            >
+              <span className="material-symbols-outlined text-[22px]">notifications</span>
+            </button>
+
+            {mobileNotificationsOpen && (
+              <div className="absolute right-0 top-12 w-[min(18rem,calc(100vw-2rem))] bg-white border border-[#E5E5E5] shadow-lg p-4">
+                <span className="font-label text-[10px] tracking-[0.15em] uppercase font-bold text-[#0A0A0A]">
+                  Notifications
+                </span>
+                <p className="mt-3 text-sm text-[#666666]">No new admin alerts.</p>
+              </div>
+            )}
+          </div>
+
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Admin profile"
+              aria-expanded={mobileProfileOpen}
+              onClick={() => {
+                setMobileProfileOpen((open) => !open);
+                setMobileNotificationsOpen(false);
+              }}
+              className="flex h-10 w-10 items-center justify-center text-[#0A0A0A] hover:opacity-75"
+            >
+              <span className="material-symbols-outlined text-[23px]">account_circle</span>
+            </button>
+
+            {mobileProfileOpen && (
+              <div className="absolute right-0 top-12 w-[min(14rem,calc(100vw-2rem))] bg-white border border-[#E5E5E5] shadow-lg p-2">
+                <Link
+                  href="/settings"
+                  onClick={() => setMobileProfileOpen(false)}
+                  className="flex items-center gap-2 px-3 py-3 font-label text-[11px] tracking-[0.1em] uppercase font-semibold text-[#555555] hover:bg-[#FAFAFA] hover:text-[#0A0A0A] transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[18px]">manage_accounts</span>
+                  Profile
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileProfileOpen(false);
+                    setShowLogoutModal(true);
+                  }}
+                  className="w-full flex items-center gap-2 px-3 py-3 font-label text-[11px] tracking-[0.1em] uppercase font-semibold text-[#555555] hover:bg-[#FAFAFA] hover:text-[#0A0A0A] transition-colors text-left"
+                >
+                  <span className="material-symbols-outlined text-[18px]">logout</span>
+                  Log Out
+                </button>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen((open) => !open);
+              setMobileNotificationsOpen(false);
+              setMobileProfileOpen(false);
+            }}
+            className="flex h-10 w-10 items-center justify-center border border-[#E5E5E5] text-[#0A0A0A]"
+            aria-label={mobileOpen ? "Close admin menu" : "Open admin menu"}
+            aria-expanded={mobileOpen}
+          >
+            <span className="material-symbols-outlined text-[22px]">
+              {mobileOpen ? "close" : "menu"}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div
+        onClick={() => setMobileOpen(false)}
+        className={`fixed inset-0 z-40 bg-black/35 backdrop-blur-sm transition-opacity md:hidden ${
+          mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        aria-hidden={!mobileOpen}
+      />
+
+      <aside
+        className={`fixed left-0 top-0 z-50 flex h-dvh w-[min(18rem,86vw)] flex-col overflow-hidden border-r border-[#E5E5E5] bg-white text-[#0A0A0A] transition-transform duration-300 md:sticky md:top-0 md:z-20 md:h-screen md:w-64 md:translate-x-0 md:shrink-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Brand Logo Header */}
+        <div className="flex items-center justify-between border-b border-[#E5E5E5] px-5 py-4 md:justify-start md:px-6 md:py-5">
+          <Link href="/" aria-label="Eighty Five Eleven home" className="hover:opacity-80 transition-opacity block min-w-0 md:w-full">
+            <Image
+              src="/logo.png"
+              alt="Eighty Five Eleven"
+              width={200}
+              height={70}
+              className="h-[44px] w-auto object-contain md:h-[56px]"
+              style={{ filter: "invert(1)" }}
+              priority
+            />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            className="flex h-9 w-9 items-center justify-center border border-[#E5E5E5] md:hidden"
+            aria-label="Close admin menu"
+          >
+            <span className="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        {navContent}
+      </aside>
 
       {/* Logout Confirmation Modal */}
       {showLogoutModal && (
@@ -159,6 +313,6 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
           </div>
         </div>
       )}
-    </aside>
+    </>
   );
 }

@@ -84,16 +84,16 @@ export default function InquiriesClient({ initialInquiries }: InquiriesClientPro
   };
 
   return (
-    <div className="p-8 md:p-12 flex-grow flex flex-col gap-8 bg-[#F9F9F9]">
+    <div className="p-4 sm:p-6 lg:p-12 flex-grow flex flex-col gap-6 lg:gap-8 bg-[#F9F9F9]">
       {/* Header & Search */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-        <h1 className="font-display text-6xl md:text-7xl font-black uppercase tracking-tighter text-[#0A0A0A] leading-[0.85] flex flex-col">
+        <h1 className="font-display text-4xl sm:text-5xl md:text-7xl font-black uppercase tracking-normal text-[#0A0A0A] leading-[0.9] md:leading-[0.85] flex flex-col">
           <span>CUSTOMER</span>
           <span>INQUIRIES</span>
         </h1>
 
         {/* Search Input */}
-        <div className="relative w-64 md:w-80">
+        <div className="relative w-full sm:w-72 md:w-80">
           <span className="material-symbols-outlined absolute left-3.5 top-3.5 text-[#999999] text-[18px]">
             search
           </span>
@@ -108,9 +108,9 @@ export default function InquiriesClient({ initialInquiries }: InquiriesClientPro
       </div>
 
       {/* Stats Cards Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
         {/* Total Inquiries */}
-        <div className="bg-white border border-[#E5E5E5] p-6 rounded-none flex flex-col justify-between h-[120px]">
+        <div className="bg-white border border-[#E5E5E5] p-5 sm:p-6 rounded-none flex flex-col justify-between min-h-[112px] sm:h-[120px]">
           <span className="font-label text-[10px] tracking-[0.15em] uppercase text-[#888888] font-bold">
             TOTAL INQUIRIES
           </span>
@@ -120,7 +120,7 @@ export default function InquiriesClient({ initialInquiries }: InquiriesClientPro
         </div>
 
         {/* New Inquiries */}
-        <div className="bg-white border border-[#E5E5E5] p-6 rounded-none flex flex-col justify-between h-[120px]">
+        <div className="bg-white border border-[#E5E5E5] p-5 sm:p-6 rounded-none flex flex-col justify-between min-h-[112px] sm:h-[120px]">
           <span className="font-label text-[10px] tracking-[0.15em] uppercase text-[#888888] font-bold">
             NEW INQUIRIES
           </span>
@@ -137,7 +137,7 @@ export default function InquiriesClient({ initialInquiries }: InquiriesClientPro
         </div>
 
         {/* Resolved Inquiries */}
-        <div className="bg-white border border-[#E5E5E5] p-6 rounded-none flex flex-col justify-between h-[120px]">
+        <div className="bg-white border border-[#E5E5E5] p-5 sm:p-6 rounded-none flex flex-col justify-between min-h-[112px] sm:h-[120px] sm:col-span-2 xl:col-span-1">
           <span className="font-label text-[10px] tracking-[0.15em] uppercase text-[#888888] font-bold">
             RESOLVED INQUIRIES
           </span>
@@ -148,7 +148,7 @@ export default function InquiriesClient({ initialInquiries }: InquiriesClientPro
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex gap-2 border-b border-[#E5E5E5] pb-px">
+      <div className="flex gap-2 border-b border-[#E5E5E5] pb-px overflow-x-auto">
         {["ALL", "NEW", "CONTACTED", "RESOLVED"].map(tab => (
           <button
             key={tab}
@@ -165,24 +165,24 @@ export default function InquiriesClient({ initialInquiries }: InquiriesClientPro
       </div>
 
       {/* Inquiries Table */}
-      <div className="bg-white border border-[#E5E5E5] rounded-none overflow-hidden flex-1">
+      <div className="bg-white border border-[#E5E5E5] rounded-none overflow-hidden flex-1 max-w-full">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[1000px]">
+          <table className="w-full text-left border-collapse min-w-[920px]">
             <thead>
               <tr className="bg-white border-b border-[#E5E5E5] font-label text-[10px] tracking-[0.15em] uppercase text-[#888888] font-bold">
-                <th className="px-8 py-5">DATE</th>
-                <th className="px-8 py-5">CUSTOMER</th>
-                <th className="px-8 py-5">REQUESTED ITEM</th>
-                <th className="px-8 py-5">SPECS</th>
-                <th className="px-8 py-5">BUDGET</th>
-                <th className="px-8 py-5">STATUS</th>
-                <th className="px-8 py-5 text-right">ACTION</th>
+                <th className="px-4 lg:px-8 py-5">DATE</th>
+                <th className="px-4 lg:px-8 py-5">CUSTOMER</th>
+                <th className="px-4 lg:px-8 py-5">REQUESTED ITEM</th>
+                <th className="px-4 lg:px-8 py-5">SPECS</th>
+                <th className="px-4 lg:px-8 py-5">BUDGET</th>
+                <th className="px-4 lg:px-8 py-5">STATUS</th>
+                <th className="px-4 lg:px-8 py-5 text-right">ACTION</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5E5E5] font-body text-xs text-[#0A0A0A]/80">
               {filteredInquiries.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-8 py-16 text-center text-[#999999] text-sm">
+                  <td colSpan={7} className="px-4 lg:px-8 py-16 text-center text-[#999999] text-sm">
                     No inquiries found.
                   </td>
                 </tr>
@@ -197,12 +197,12 @@ export default function InquiriesClient({ initialInquiries }: InquiriesClientPro
                   return (
                     <tr key={inq.id} className="hover:bg-[#FAFAFA] transition-colors align-top">
                       {/* Date */}
-                      <td className="px-8 py-5 whitespace-nowrap font-mono text-[11px] text-[#888888]">
+                      <td className="px-4 lg:px-8 py-5 whitespace-nowrap font-mono text-[11px] text-[#888888]">
                         {dateStr}
                       </td>
 
                       {/* Customer Info */}
-                      <td className="px-8 py-5">
+                      <td className="px-4 lg:px-8 py-5">
                         <span className="font-semibold text-[#0A0A0A] block">
                           {inq.contactName}
                         </span>
@@ -220,7 +220,7 @@ export default function InquiriesClient({ initialInquiries }: InquiriesClientPro
                       </td>
 
                       {/* Item Details */}
-                      <td className="px-8 py-5">
+                      <td className="px-4 lg:px-8 py-5">
                         <span className="font-display text-sm font-bold text-[#0A0A0A] uppercase block">
                           {inq.itemName}
                         </span>
@@ -235,24 +235,24 @@ export default function InquiriesClient({ initialInquiries }: InquiriesClientPro
                       </td>
 
                       {/* Size Specifications */}
-                      <td className="px-8 py-5 font-mono text-[13px] font-bold text-[#0A0A0A]">
+                      <td className="px-4 lg:px-8 py-5 font-mono text-[13px] font-bold text-[#0A0A0A]">
                         {inq.sizeEu || "N/A"}
                       </td>
 
                       {/* Budget */}
-                      <td className="px-8 py-5 font-mono text-[13px] text-[#0A0A0A]">
+                      <td className="px-4 lg:px-8 py-5 font-mono text-[13px] text-[#0A0A0A]">
                         {inq.budget !== null ? `$${inq.budget.toFixed(2)}` : "N/A"}
                       </td>
 
                       {/* Status */}
-                      <td className="px-8 py-5">
+                      <td className="px-4 lg:px-8 py-5">
                         <span className={`inline-block text-[9px] uppercase tracking-wider px-2.5 py-1 ${getStatusBadge(inq.status)}`}>
                           {inq.status}
                         </span>
                       </td>
 
                       {/* Actions */}
-                      <td className="px-8 py-5 text-right">
+                      <td className="px-4 lg:px-8 py-5 text-right">
                         <div className="inline-block relative">
                           <select
                             value={inq.status}

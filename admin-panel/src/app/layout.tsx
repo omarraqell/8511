@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { ToastProvider } from "@/lib/toast";
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
