@@ -35,7 +35,7 @@ function renderAssistant(text: string) {
   }
   return (
     <>
-      <div className="font-body text-[15px] max-w-[80%] mb-4 whitespace-pre-wrap">{textParts.join("")}</div>
+      <div className="font-body text-[15px] max-w-full sm:max-w-[80%] mb-4 whitespace-pre-wrap">{textParts.join("")}</div>
       {cards.length > 0 && (
         <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
           {cards.map((c, i) => (
@@ -110,7 +110,7 @@ export default function ChatPanel({
       </div>
 
       {/* Convo */}
-      <div className={`flex-grow overflow-y-auto p-8 pt-16 flex flex-col gap-8 ${compact ? "max-h-[420px]" : ""}`}>
+      <div className={`flex-grow overflow-y-auto p-4 pt-16 sm:p-8 sm:pt-16 flex flex-col gap-6 sm:gap-8 ${compact ? "max-h-[420px]" : ""}`}>
         {msgs.length === 0 && (
           <p className="text-[#0A0A0A]/60 text-sm">
             Ask about a sneaker, a service, or the store.
@@ -120,7 +120,7 @@ export default function ChatPanel({
           m.role === "user" ? (
             <div key={i} className="flex flex-col gap-1 items-end">
               <span className="font-label text-[10px] tracking-widest uppercase text-[#0A0A0A]/60">YOU</span>
-              <div className="font-body text-[15px] max-w-[80%] text-right">{m.text}</div>
+              <div className="font-body text-[15px] max-w-full sm:max-w-[80%] text-right">{m.text}</div>
             </div>
           ) : (
             <div key={i} className="flex flex-col gap-1 items-start">
@@ -164,16 +164,16 @@ export default function ChatPanel({
         }}
         className="border-t border-[#0A0A0A]/15 bg-white p-4"
       >
-        <div className="flex items-center gap-4 mb-2">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mb-2">
           <input
             value={input}
             onChange={e => setInput(e.target.value)}
             placeholder="Ask 8511..."
-            className="flex-grow bg-transparent border-none outline-none focus:ring-0 font-body text-base placeholder:text-[#0A0A0A]/40"
+            className="w-full flex-grow bg-transparent border border-[#0A0A0A]/10 sm:border-none px-3 py-3 sm:px-0 sm:py-0 outline-none focus:ring-0 font-body text-base placeholder:text-[#0A0A0A]/40"
           />
           <button
             disabled={busy || !input.trim()}
-            className="bg-[#0A0A0A] text-[#F7F7F4] font-label text-xs tracking-wider uppercase px-6 py-3 rounded-[4px] hover:bg-primary hover:text-[#0A0A0A] transition-colors flex items-center gap-2 disabled:opacity-40"
+            className="w-full sm:w-auto bg-[#0A0A0A] text-[#F7F7F4] font-label text-xs tracking-wider uppercase px-6 py-3 rounded-[4px] hover:bg-primary hover:text-[#0A0A0A] transition-colors flex items-center justify-center gap-2 disabled:opacity-40"
           >
             SEND <span className="material-symbols-outlined text-[16px]">arrow_upward</span>
           </button>

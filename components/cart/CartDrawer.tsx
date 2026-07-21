@@ -37,8 +37,8 @@ function CartItemRow({
   const lineTotal = parsePrice(product?.price) * item.quantity;
 
   return (
-    <div className="flex gap-6">
-      <div className="w-24 h-24 bg-white border border-[#0A0A0A]/10 p-2 flex-shrink-0 relative">
+    <div className="flex gap-4 sm:gap-6">
+      <div className="w-20 h-20 sm:w-24 sm:h-24 bg-white border border-[#0A0A0A]/10 p-2 flex-shrink-0 relative">
         {product && (
           <Image src={product.image_url} alt={product.name} fill className="object-contain p-1" />
         )}
@@ -47,11 +47,11 @@ function CartItemRow({
         <span className="font-label text-[10px] uppercase text-[#0A0A0A]/60 tracking-widest">
           {product ? BRAND_LABEL[product.brand] : ""}
         </span>
-        <h3 className="font-headline text-lg leading-tight uppercase">
+        <h3 className="font-headline text-base sm:text-lg leading-tight uppercase">
           {product?.name ?? "…"}
         </h3>
         {size && <div className="mt-1 font-mono text-[10px] text-[#0A0A0A]/80">{size}</div>}
-        <div className="mt-auto flex items-end justify-between">
+        <div className="mt-auto flex flex-col min-[380px]:flex-row min-[380px]:items-end min-[380px]:justify-between gap-3">
           <div className="flex items-center border border-[#0A0A0A]/10 h-8">
             <button
               onClick={() => cart.updateQuantity(item.id, item.quantity - 1)}
@@ -110,13 +110,13 @@ export default function CartDrawer() {
 
       {/* Drawer */}
       <aside
-        className={`fixed right-0 top-0 h-full z-50 w-full md:w-[440px] bg-[#F7F7F4] border-l border-[#0A0A0A]/15 shadow-2xl flex flex-col transition-transform duration-300 ease-in-out ${
+        className={`fixed right-0 top-0 h-full z-50 w-full max-w-[440px] bg-[#F7F7F4] border-l border-[#0A0A0A]/15 shadow-2xl flex flex-col transition-transform duration-300 ease-in-out ${
           cart.isOpen ? "translate-x-0" : "translate-x-full"
         }`}
         aria-hidden={!cart.isOpen}
       >
         {/* Header */}
-        <header className="h-20 flex items-center justify-between px-8 bg-[#F7F7F4] border-b border-[#0A0A0A]/15 shrink-0">
+        <header className="h-20 flex items-center justify-between px-5 sm:px-8 bg-[#F7F7F4] border-b border-[#0A0A0A]/15 shrink-0">
           <div>
             <h2 className="font-label tracking-widest uppercase text-xs">YOUR BAG</h2>
             <p className="text-[10px] text-[#0A0A0A]/60 font-medium font-label tracking-widest mt-1">
@@ -133,7 +133,7 @@ export default function CartDrawer() {
         </header>
 
         {/* Items */}
-        <div className="flex-1 overflow-y-auto px-8 py-8 space-y-8">
+        <div className="flex-1 overflow-y-auto px-5 sm:px-8 py-6 sm:py-8 space-y-7 sm:space-y-8">
           {cart.items.length === 0 ? (
             <p className="font-body text-sm text-[#0A0A0A]/60">Your bag is empty.</p>
           ) : (
@@ -145,7 +145,7 @@ export default function CartDrawer() {
 
         {/* Footer */}
         {cart.items.length > 0 && (
-          <footer className="p-8 bg-[#F7F7F4] border-t border-[#0A0A0A]/15 space-y-4 shrink-0">
+          <footer className="p-5 sm:p-8 bg-[#F7F7F4] border-t border-[#0A0A0A]/15 space-y-4 shrink-0">
             <div className="flex justify-between items-center text-[10px] font-label uppercase tracking-widest text-[#0A0A0A]/60">
               <span>SUBTOTAL</span>
               <span>{subtotal.toFixed(2)} JOD</span>

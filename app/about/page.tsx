@@ -3,12 +3,12 @@ import { loadKB } from "@/lib/catalog";
 export default function About() {
   const about = loadKB().find(c => c.id === "about")!;
   return (
-    <div className="max-w-[1400px] mx-auto px-8 py-20">
+    <div className="max-w-[1400px] mx-auto px-5 sm:px-8 py-12 sm:py-20">
       <p className="font-label text-[11px] tracking-wider2 text-muted">ABOUT</p>
-      <h1 className="font-display text-7xl md:text-9xl mt-4 leading-[0.9] max-w-4xl">
+      <h1 className="font-display text-5xl sm:text-7xl md:text-9xl mt-4 leading-[0.9] max-w-4xl">
         ADVOCATES OF THE SNEAKER STREETWEAR CULTURE.
       </h1>
-      <div className="mt-16 grid md:grid-cols-2 gap-16 max-w-5xl">
+      <div className="mt-10 sm:mt-16 grid md:grid-cols-2 gap-10 md:gap-16 max-w-5xl">
         <p className="text-base leading-relaxed">{about.text}</p>
         <div className="font-label text-[11px] tracking-wider2 space-y-4 self-start">
           <div>

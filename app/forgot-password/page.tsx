@@ -9,7 +9,7 @@ export const metadata = {
 export default function ForgotPassword() {
   return (
     <div
-      className="h-screen overflow-hidden bg-[#F9F9F9] flex flex-col justify-center items-center px-6 py-12 relative"
+      className="min-h-screen overflow-y-auto bg-[#F9F9F9] flex flex-col justify-center items-center px-4 sm:px-6 py-20 sm:py-12 relative"
       style={{
         backgroundImage:
           "linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px)",
@@ -19,7 +19,7 @@ export default function ForgotPassword() {
       {/* Back to Store — top left */}
       <Link
         href="/"
-        className="absolute top-6 left-8 font-label text-[10px] tracking-[0.15em] text-[#999999] uppercase flex items-center gap-1.5 font-medium hover:text-[#0A0A0A] transition-colors"
+        className="absolute top-5 left-4 sm:top-6 sm:left-8 font-label text-[10px] tracking-[0.15em] text-[#999999] uppercase flex items-center gap-1.5 font-medium hover:text-[#0A0A0A] transition-colors"
       >
         <span className="material-symbols-outlined text-[14px]">
           arrow_back
@@ -28,7 +28,7 @@ export default function ForgotPassword() {
       </Link>
 
       <div
-        className="w-full max-w-[480px] bg-white border border-[#E5E5E5] p-10 md:p-14 shadow-sm relative flex flex-col items-center"
+        className="w-full max-w-[480px] bg-white border border-[#E5E5E5] p-6 sm:p-10 md:p-14 shadow-sm relative flex flex-col items-center"
         style={{
           backgroundImage:
             "linear-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px)",
@@ -39,7 +39,7 @@ export default function ForgotPassword() {
           EIGHTY FIVE ELEVEN
         </span>
 
-        <h1 className="font-display text-6xl md:text-7xl font-extrabold uppercase tracking-tighter text-center leading-[0.9] text-[#0A0A0A] mb-12 flex flex-col">
+        <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-extrabold uppercase tracking-normal text-center leading-[0.9] text-[#0A0A0A] mb-8 sm:mb-12 flex flex-col">
           <span>RESET</span>
           <span>PASSWORD.</span>
         </h1>

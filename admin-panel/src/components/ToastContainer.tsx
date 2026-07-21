@@ -6,13 +6,13 @@ export function ToastContainer() {
   const { toasts, removeToast } = useToast();
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 space-y-3 pointer-events-none">
+    <div className="fixed inset-x-4 bottom-4 z-50 space-y-3 pointer-events-none sm:inset-x-auto sm:right-6 sm:bottom-6">
       {toasts.map((toast) => (
         <div
           key={toast.id}
           className={`
             pointer-events-auto
-            max-w-sm
+            w-full sm:w-auto sm:max-w-sm
             rounded-md
             px-6 py-3
             text-sm

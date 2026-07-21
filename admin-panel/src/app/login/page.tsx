@@ -33,14 +33,14 @@ export default function AdminLoginPage() {
 
   return (
     <div 
-      className="min-h-screen bg-[#F9F9F9] flex flex-col justify-center items-center px-6 py-12 relative"
+      className="min-h-screen bg-[#F9F9F9] flex flex-col justify-center items-center px-4 sm:px-6 py-12 relative"
       style={{
         backgroundImage: "linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px)",
         backgroundSize: "40px 40px"
       }}
     >
       <div 
-        className="w-full max-w-[480px] bg-white border border-[#E5E5E5] p-10 md:p-14 shadow-sm relative flex flex-col items-center"
+        className="w-full max-w-[480px] bg-white border border-[#E5E5E5] p-6 sm:p-10 md:p-14 shadow-sm relative flex flex-col items-center"
         style={{
           backgroundImage: "linear-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px)",
           backgroundSize: "100% 6px"
@@ -50,7 +50,7 @@ export default function AdminLoginPage() {
           EIGHTY FIVE EL
         </span>
 
-        <h1 className="font-display text-6xl md:text-7xl font-extrabold uppercase tracking-tighter text-center leading-[0.9] text-[#0A0A0A] mb-12 flex flex-col">
+        <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-extrabold uppercase tracking-normal text-center leading-[0.9] text-[#0A0A0A] mb-8 sm:mb-12 flex flex-col">
           <span>ADMIN</span>
           <span>LOGIN</span>
         </h1>

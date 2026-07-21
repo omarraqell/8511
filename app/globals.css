@@ -30,6 +30,12 @@
 html, body {
   background: var(--color-paper);
   color: var(--color-ink);
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
@@ -38,7 +44,7 @@ body {
 
 h1, h2, h3 {
   font-family: var(--font-headline);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 0.85;
 }
 

@@ -5,7 +5,7 @@ import Image from "next/image";
 
 export default function Footer() {
   return (
-    <footer className="w-full bg-[#0A0A0A] text-white px-8 md:px-16 py-20 flex flex-col gap-16 border-t border-[#1F1F1F]">
+    <footer className="w-full bg-[#0A0A0A] text-white px-5 sm:px-8 md:px-16 py-14 sm:py-20 flex flex-col gap-12 sm:gap-16 border-t border-[#1F1F1F]">
       {/* Footer Top Grid */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
         {/* Huge neon green stacked logo */}
@@ -15,7 +15,7 @@ export default function Footer() {
             alt="Eighty Five Eleven"
             width={220}
             height={80}
-            className="h-[70px] w-auto object-contain"
+            className="h-[56px] sm:h-[70px] w-auto object-contain"
           />
           <p className="text-[13px] text-[#888888] leading-relaxed max-w-[240px] font-sans">
             Curated streetwear and exclusive sneaker releases.
@@ -75,7 +75,7 @@ export default function Footer() {
           <h3 className="font-label text-xs tracking-[0.2em] uppercase text-[#c8ff00] font-bold">
             STAY UPDATED
           </h3>
-          <form onSubmit={(e) => e.preventDefault()} className="space-y-3 w-full max-w-[280px]">
+          <form onSubmit={(e) => e.preventDefault()} className="space-y-3 w-full max-w-[320px] md:max-w-[280px]">
             <input
               type="email"
               placeholder="Email Address"

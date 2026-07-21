@@ -28,12 +28,17 @@ export default function Header() {
   };
   const cart = useCart();
   const [displayName, setDisplayName] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => {
       setDisplayName(u?.displayName || u?.email || null);
     });
   }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   async function logout() {
     await signOut(auth);
@@ -44,22 +49,23 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 flex justify-between items-center px-6 md:px-12 w-full h-[90px] bg-white border-b border-[#E5E5E5] transition-all">
+    <header className="sticky top-0 z-50 w-full bg-white border-b border-[#E5E5E5] transition-all">
+      <div className="flex h-[72px] md:h-[90px] items-center justify-between px-4 sm:px-6 md:px-12">
       {/* Logo */}
-      <Link href="/" className="flex items-center" aria-label="Eighty Five Eleven home">
+      <Link href="/" className="flex min-w-0 items-center" aria-label="Eighty Five Eleven home">
         <Image
           src="/logo.png"
           alt="Eighty Five Eleven"
           width={180}
           height={60}
-          className="h-[50px] w-auto object-contain"
+          className="h-[40px] w-auto object-contain sm:h-[46px] md:h-[50px]"
           style={{ filter: "invert(1)" }}
           priority
         />
       </Link>
 
       {/* Nav Menu */}
-      <nav className="hidden md:flex items-center gap-8">
+      <nav className="hidden md:flex items-center gap-5 lg:gap-8">
         {NAV.map(n => (
           <Link
             key={n.href}
@@ -76,10 +82,10 @@ export default function Header() {
       </nav>
 
       {/* Utility Actions */}
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-3 sm:gap-5 md:gap-6">
         {/* Search Icon */}
         <button 
-          className="text-[#0A0A0A] hover:opacity-70 transition-opacity flex items-center justify-center"
+          className="hidden text-[#0A0A0A] hover:opacity-70 transition-opacity sm:flex items-center justify-center"
           aria-label="Search"
         >
           <span className="material-symbols-outlined text-[22px]">search</span>
@@ -101,8 +107,8 @@ export default function Header() {
 
         {/* User Auth (kept for functionality) */}
         {displayName ? (
-          <div className="flex items-center gap-3">
-            <span className="hidden lg:inline text-xs text-[#555555]">{displayName}</span>
+          <div className="hidden sm:flex items-center gap-3">
+            <span className="hidden lg:inline max-w-[160px] truncate text-xs text-[#555555]">{displayName}</span>
             <button 
               onClick={logout} 
               className="text-xs text-[#555555] hover:text-[#0A0A0A] font-semibold transition-colors"
@@ -113,11 +119,66 @@ export default function Header() {
         ) : (
           <Link 
             href="/login" 
-            className="text-xs text-[#555555] hover:text-[#0A0A0A] font-semibold transition-colors"
+            className="hidden sm:inline text-xs text-[#555555] hover:text-[#0A0A0A] font-semibold transition-colors"
           >
             LOG IN
           </Link>
         )}
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          className="flex h-10 w-10 items-center justify-center border border-[#E5E5E5] text-[#0A0A0A] md:hidden"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+        >
+          <span className="material-symbols-outlined text-[22px]">
+            {menuOpen ? "close" : "menu"}
+          </span>
+        </button>
+      </div>
+      </div>
+
+      <div
+        className={`md:hidden overflow-hidden border-t border-[#E5E5E5] bg-white transition-[max-height,opacity] duration-300 ${
+          menuOpen ? "max-h-[520px] opacity-100" : "max-h-0 opacity-0"
+        }`}
+      >
+        <nav className="flex flex-col px-4 py-4">
+          {NAV.map(n => (
+            <Link
+              key={n.href}
+              href={n.href}
+              className={`border-b border-[#E5E5E5] py-4 font-label text-xs font-bold uppercase tracking-[0.18em] ${
+                isActive(n.href) ? "text-[#0A0A0A]" : "text-[#555555]"
+              }`}
+            >
+              {n.label}
+            </Link>
+          ))}
+          <button
+            type="button"
+            className="flex items-center gap-2 border-b border-[#E5E5E5] py-4 text-left font-label text-xs font-bold uppercase tracking-[0.18em] text-[#555555] sm:hidden"
+          >
+            <span className="material-symbols-outlined text-[18px]">search</span>
+            Search
+          </button>
+          {displayName ? (
+            <button
+              onClick={logout}
+              className="py-4 text-left font-label text-xs font-bold uppercase tracking-[0.18em] text-[#555555]"
+            >
+              Log out
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="py-4 font-label text-xs font-bold uppercase tracking-[0.18em] text-[#555555] sm:hidden"
+            >
+              Log in
+            </Link>
+          )}
+        </nav>
       </div>
     </header>
   );

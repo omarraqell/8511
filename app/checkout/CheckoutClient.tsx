@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
@@ -9,7 +10,7 @@ import VerifyBanner from "@/components/auth/VerifyBanner";
 
 const inputCls = "w-full bg-transparent border border-ink/20 px-4 py-3 text-base text-ink focus:border-accent outline-none";
 const labelCls = "block font-label text-[11px] tracking-wider2 text-muted mb-2";
-const btnCls = "bg-ink text-paper px-7 py-3.5 font-label text-[11px] tracking-wider2 hover:bg-accent transition-colors disabled:opacity-50";
+const btnCls = "w-full sm:w-auto bg-ink text-paper px-7 py-3.5 font-label text-[11px] tracking-wider2 hover:bg-accent transition-colors disabled:opacity-50";
 
 function parsePrice(s: string | undefined): number {
   if (!s) return 0;
@@ -66,8 +67,8 @@ export default function CheckoutClient() {
     return (
       <div className="grid gap-4">
         <p className="font-body text-lg">Thank you — your order <b>{orderNumber}</b> has been placed.</p>
-        <p className="font-body text-sm text-muted">We've emailed the shop and will be in touch about your order.</p>
-        <a href="/" className={`${btnCls} justify-self-start`}>BACK TO HOME →</a>
+        <p className="font-body text-sm text-muted">We&apos;ve emailed the shop and will be in touch about your order.</p>
+        <Link href="/" className={`${btnCls} justify-self-start text-center`}>BACK TO HOME →</Link>
       </div>
     );
   }
@@ -87,7 +88,7 @@ export default function CheckoutClient() {
   if (cart.items.length === 0) {
     return (
       <p className="font-body text-sm text-muted">
-        Your bag is empty. <a href="/shop" className="text-accent">Continue shopping →</a>
+        Your bag is empty. <Link href="/shop" className="text-accent">Continue shopping →</Link>
       </p>
     );
   }
@@ -100,7 +101,7 @@ export default function CheckoutClient() {
           {cart.items.map((item) => {
             const p = productBySlug.get(item.productSlug);
             return (
-              <div key={item.id} className="flex justify-between font-body text-sm">
+              <div key={item.id} className="flex flex-col min-[420px]:flex-row min-[420px]:justify-between gap-1 font-body text-sm">
                 <span>{p?.name ?? "…"} × {item.quantity}</span>
                 <span>{(parsePrice(p?.price) * item.quantity).toFixed(2)} JOD</span>
               </div>

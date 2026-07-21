@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { addProduct, updateProduct } from "@/app/actions/admin";
@@ -46,17 +46,12 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
   const [showSizeModal, setShowSizeModal] = useState(false);
   const [customSizeInput, setCustomSizeInput] = useState("");
 
-  // Auto-generate slug from name on new products
-  useEffect(() => {
-    if (!productId && name) {
-      setSlug(
-        name
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/(^-|-$)/g, "")
-      );
-    }
-  }, [name, productId]);
+  function slugFromName(value: string) {
+    return value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+  }
 
   function addPresetSizes(presets: string[]) {
     const newVariants = [...variants];
@@ -143,15 +138,15 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
           router.refresh();
         }
       }
-    } catch (err: any) {
-      setError(err.message || "Failed to save product.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to save product.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="p-8 md:p-12 flex-grow flex flex-col gap-8 bg-[#F9F9F9]">
+    <form onSubmit={handleSubmit} className="p-4 sm:p-6 lg:p-12 flex-grow flex flex-col gap-6 lg:gap-8 bg-[#F9F9F9]">
       {/* Top Breadcrumb Back Link */}
       <div>
         <Link 
@@ -165,7 +160,7 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
 
       {/* Header Stacked Display Title */}
       <div>
-        <h1 className="font-display text-5xl md:text-6xl font-black uppercase tracking-tighter text-[#0A0A0A] leading-[0.85] flex flex-col">
+        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-normal text-[#0A0A0A] leading-[0.9] md:leading-[0.85] flex flex-col">
           <span>{productId ? "EDIT" : "NEW"}</span>
           <span>PRODUCT</span>
         </h1>
@@ -178,7 +173,7 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
       )}
 
       {/* Main Grid Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
         
         {/* Left Column: Media (1/3 width) */}
         <div className="flex flex-col gap-4">
@@ -192,7 +187,7 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
           </div>
 
           {/* Media upload dropzone outline */}
-          <div className="border border-dashed border-[#CCCCCC] bg-white h-[360px] flex flex-col items-center justify-center p-6 text-center relative group">
+          <div className="border border-dashed border-[#CCCCCC] bg-white h-[260px] sm:h-[320px] lg:h-[360px] flex flex-col items-center justify-center p-5 sm:p-6 text-center relative group">
             {imageUrl ? (
               // Show preview of current image if set
               <div className="absolute inset-0 p-4 flex items-center justify-center bg-white">
@@ -234,7 +229,7 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
         </div>
 
         {/* Right Columns: Product Details & Sizing (2/3 width) */}
-        <div className="lg:col-span-2 bg-white border border-[#E5E5E5] p-8 space-y-8">
+        <div className="lg:col-span-2 bg-white border border-[#E5E5E5] p-4 sm:p-6 lg:p-8 space-y-7 lg:space-y-8">
           
           {/* SECTION: PRODUCT DETAILS */}
           <div className="space-y-6">
@@ -253,7 +248,13 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
                 type="text"
                 required
                 value={name}
-                onChange={e => setName(e.target.value)}
+                onChange={e => {
+                  const nextName = e.target.value;
+                  setName(nextName);
+                  if (!productId) {
+                    setSlug(slugFromName(nextName));
+                  }
+                }}
                 className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-4 py-3 text-sm focus:outline-none transition-colors rounded-none text-[#0A0A0A]"
                 placeholder="e.g. Oversized Heavyweight Hoodie"
               />
@@ -381,14 +382,14 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
 
           {/* SECTION: SIZING & INVENTORY */}
           <div className="space-y-6">
-            <div className="border-b border-[#E5E5E5] pb-2 flex justify-between items-end">
+            <div className="border-b border-[#E5E5E5] pb-3 flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3">
               <span className="font-label text-[11px] tracking-[0.15em] uppercase text-[#0A0A0A] font-bold">
                 SIZING & INVENTORY
               </span>
               <button
                 type="button"
                 onClick={addCustomSize}
-                className="font-label text-[10px] text-white bg-black hover:opacity-85 px-3 py-1 font-bold uppercase tracking-wider"
+                className="w-full sm:w-auto font-label text-[10px] text-white bg-black hover:opacity-85 px-3 py-2 sm:py-1 font-bold uppercase tracking-wider"
               >
                 + ADD CUSTOM SIZE
               </button>
@@ -425,7 +426,7 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
             </div>
 
             {/* Size Variants Grid / Stock input */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[300px] overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 max-h-[360px] md:max-h-[300px] overflow-y-auto pr-1">
               {variants.length === 0 ? (
                 <div className="md:col-span-2 text-center py-8 border border-[#E5E5E5] text-[#888888] text-xs font-body">
                   No size variants added yet. Select a preset or add a custom size.
@@ -434,13 +435,13 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
                 variants.map((v, i) => (
                   <div
                     key={v.sizeEu}
-                    className="flex items-center justify-between border border-[#E5E5E5] p-3 bg-[#FAFAFA]"
+                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-[#E5E5E5] p-3 bg-[#FAFAFA]"
                   >
                     <div className="font-mono text-sm font-bold text-[#0A0A0A]">
                       {v.sizeEu}
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
                       <span className="font-label text-[9px] tracking-wider text-[#888888] font-bold">
                         STOCK:
                       </span>
@@ -450,7 +451,7 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
                         min="0"
                         value={v.stock}
                         onChange={e => updateVariantStock(i, parseInt(e.target.value) || 0)}
-                        className="w-16 bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-2 py-1 text-center font-mono text-xs focus:outline-none"
+                        className="w-20 sm:w-16 bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-2 py-1 text-center font-mono text-xs focus:outline-none"
                       />
                       <button
                         type="button"
@@ -468,17 +469,17 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
           </div>
 
           {/* Form Actions */}
-          <div className="flex justify-end gap-4 border-t border-[#E5E5E5] pt-6">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 sm:gap-4 border-t border-[#E5E5E5] pt-6">
             <Link
               href="/"
-              className="border border-[#E5E5E5] hover:border-[#0A0A0A] bg-white text-[#0A0A0A] px-8 py-3.5 font-label text-xs tracking-wider uppercase transition-colors rounded-none font-semibold"
+              className="w-full sm:w-auto text-center border border-[#E5E5E5] hover:border-[#0A0A0A] bg-white text-[#0A0A0A] px-8 py-3.5 font-label text-xs tracking-wider uppercase transition-colors rounded-none font-semibold"
             >
               CANCEL
             </Link>
             <button
               type="submit"
               disabled={busy}
-              className="bg-[#0A0A0A] hover:bg-[#222222] text-white px-8 py-3.5 font-label text-xs tracking-wider uppercase font-bold transition-all rounded-none disabled:opacity-50"
+              className="w-full sm:w-auto bg-[#0A0A0A] hover:bg-[#222222] text-white px-8 py-3.5 font-label text-xs tracking-wider uppercase font-bold transition-all rounded-none disabled:opacity-50"
             >
               {busy ? "SAVING..." : productId ? "SAVE PRODUCT" : "CREATE PRODUCT"}
             </button>

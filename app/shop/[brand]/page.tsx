@@ -33,8 +33,8 @@ export default async function Brand({ params }: { params: Promise<{ brand: strin
   const label = BRAND_LABEL[brand];
   return (
     <main className="flex-grow">
-      <section className="w-full bg-paper px-8 py-16 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-ink/10 gap-8">
-        <h1 className="font-headline text-8xl md:text-9xl tracking-tighter leading-none text-ink">
+      <section className="w-full bg-paper px-5 sm:px-8 py-10 sm:py-16 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-ink/10 gap-6 md:gap-8">
+        <h1 className="font-headline text-6xl sm:text-8xl md:text-9xl tracking-normal leading-none text-ink">
           {label}
         </h1>
         <div className="flex flex-wrap gap-2 mb-2">
@@ -57,7 +57,7 @@ export default async function Brand({ params }: { params: Promise<{ brand: strin
         </div>
       </section>
 
-      <section className="w-full px-8 py-6 flex justify-between items-center bg-paper">
+      <section className="w-full px-5 sm:px-8 py-6 flex flex-col min-[420px]:flex-row gap-3 min-[420px]:items-center min-[420px]:justify-between bg-paper">
         <span className="font-label text-xs tracking-widest uppercase text-ink/60">
           {products.length} ITEMS
         </span>
@@ -66,8 +66,8 @@ export default async function Brand({ params }: { params: Promise<{ brand: strin
         </button>
       </section>
 
-      <section className="w-full px-8 pb-24 bg-paper">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-12">
+      <section className="w-full px-5 sm:px-8 pb-16 sm:pb-24 bg-paper">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-10 sm:gap-y-12">
           {products.map(p => (
             <Link
               key={p.slug}
