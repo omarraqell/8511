@@ -50,7 +50,7 @@ export default async function PDP({ params }: { params: Promise<{ slug: string }
       </div>
 
       {/* Main product card client display */}
-      <ProductDetailClient product={p as any} related={related as any} />
+      <ProductDetailClient key={p?.id} product={p as any} related={related as any} />
     </main>
   );
 }

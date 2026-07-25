@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 interface AdminHeaderProps {
-  onLogout: () => Promise<void>;
+  onLogout: () => Promise<unknown>;
 }
 
 const topLinks = [
@@ -147,9 +147,10 @@ export default function AdminHeader({ onLogout }: AdminHeaderProps) {
                 CANCEL
               </button>
               <button
-                onClick={() => {
+                onClick={async () => {
                   setShowLogoutModal(false);
-                  onLogout();
+                  await onLogout();
+                  window.location.href = "/login";
                 }}
                 className="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 font-label text-xs tracking-wider uppercase font-bold transition-all rounded-none"
               >

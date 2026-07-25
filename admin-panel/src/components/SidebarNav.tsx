@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/lib/toast";
 
 interface SidebarNavProps {
-  onLogout: () => Promise<void>;
+  onLogout: () => Promise<unknown>;
 }
 
 export default function SidebarNav({ onLogout }: SidebarNavProps) {
@@ -15,14 +15,21 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
   const { showToast } = useToast();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [mobileNotificationsOpen, setMobileNotificationsOpen] = useState(false);
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
   const mobileActionsRef = useRef<HTMLDivElement>(null);
 
   // Helper to determine if route is active
-  const isProductsActive = pathname === "/" || pathname.startsWith("/products");
+  const isDashboardActive = pathname === "/";
+  const isProductsActive = pathname.startsWith("/products");
   const isInventoryActive = pathname === "/inventory";
   const isInquiriesActive = pathname === "/inquiries";
+  const isSettingsActive = pathname.startsWith("/settings");
+  const isVariantsActive = pathname === "/settings/variants";
+  const isCategoriesActive = pathname === "/settings/categories";
+  const isColorsActive = pathname === "/settings/colors";
+  const isBrandsActive = pathname === "/settings/brands";
 
   useEffect(() => {
     function handlePointerDown(event: MouseEvent) {
@@ -48,17 +55,14 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
       <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto min-h-0 select-none">
         <Link
           href="/"
-          className={linkClass(false)}
-          onClick={(e) => {
-            e.preventDefault();
-            setMobileOpen(false);
-          }}
+          className={linkClass(isDashboardActive)}
+          onClick={() => setMobileOpen(false)}
         >
           <span className="material-symbols-outlined text-[18px]">dashboard</span> Dashboard
         </Link>
 
         <Link
-          href="/"
+          href="/products"
           className={linkClass(isProductsActive)}
           onClick={() => setMobileOpen(false)}
         >
@@ -124,6 +128,67 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
         >
           <span className="material-symbols-outlined text-[18px]">monitoring</span> Analytics
         </Link>
+
+        {/* Store Settings Dropdown */}
+        <div>
+          <button
+            onClick={() => setSettingsOpen(!settingsOpen)}
+            className={`w-full flex items-center justify-between px-4 py-2.5 font-label text-xs tracking-[0.15em] uppercase font-semibold transition-all rounded-none ${
+              isSettingsActive
+                ? "bg-[#c8ff00] text-[#0A0A0A]"
+                : "text-[#555555] hover:bg-[#FAFAFA] hover:text-[#0A0A0A]"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <span className="material-symbols-outlined text-[18px]">settings</span>
+              Store Settings
+            </div>
+            <span className={`material-symbols-outlined text-[16px] transition-transform ${settingsOpen ? "rotate-180" : ""}`}>
+              expand_more
+            </span>
+          </button>
+          
+          <div className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${settingsOpen ? "max-h-[300px] opacity-100" : "max-h-0 opacity-0"}`}>
+            <div className="bg-[#FAFAFA] pl-[3.25rem] pr-4 py-1.5 border-y border-[#E5E5E5]/50 shadow-inner">
+              <Link
+                href="/settings/variants"
+                className={`block py-2 font-label text-[10px] tracking-[0.15em] uppercase font-semibold transition-colors ${
+                  isVariantsActive ? "text-[#0A0A0A]" : "text-[#777777] hover:text-[#0A0A0A]"
+                }`}
+                onClick={() => setMobileOpen(false)}
+              >
+                Variant Types
+              </Link>
+              <Link
+                href="/settings/categories"
+                className={`block py-2 font-label text-[10px] tracking-[0.15em] uppercase font-semibold transition-colors ${
+                  isCategoriesActive ? "text-[#0A0A0A]" : "text-[#777777] hover:text-[#0A0A0A]"
+                }`}
+                onClick={() => setMobileOpen(false)}
+              >
+                Categories
+              </Link>
+              <Link
+                href="/settings/colors"
+                className={`block py-2 font-label text-[10px] tracking-[0.15em] uppercase font-semibold transition-colors ${
+                  isColorsActive ? "text-[#0A0A0A]" : "text-[#777777] hover:text-[#0A0A0A]"
+                }`}
+                onClick={() => setMobileOpen(false)}
+              >
+                Colors
+              </Link>
+              <Link
+                href="/settings/brands"
+                className={`block py-2 font-label text-[10px] tracking-[0.15em] uppercase font-semibold transition-colors ${
+                  isBrandsActive ? "text-[#0A0A0A]" : "text-[#777777] hover:text-[#0A0A0A]"
+                }`}
+                onClick={() => setMobileOpen(false)}
+              >
+                Brands / Vendors
+              </Link>
+            </div>
+          </div>
+        </div>
 
         {/* New Drop Button */}
         <div className="pt-4">
@@ -301,9 +366,10 @@ export default function SidebarNav({ onLogout }: SidebarNavProps) {
                 CANCEL
               </button>
               <button
-                onClick={() => {
+                onClick={async () => {
                   setShowLogoutModal(false);
-                  onLogout();
+                  await onLogout();
+                  window.location.href = "/login";
                 }}
                 className="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 font-label text-xs tracking-wider uppercase font-bold transition-all rounded-none"
               >

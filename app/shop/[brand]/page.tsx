@@ -9,16 +9,17 @@ function formatPrice(p: { basePrice: { toString(): string } | null }) {
   return p.basePrice ? `${p.basePrice.toString()} JOD` : null;
 }
 
-const BRANDS = ["nike", "adidas", "supreme", "hats"] as const;
+const BRANDS = ["nike", "adidas", "supreme", "hats", "all"] as const;
 const BRAND_LABEL: Record<string, string> = {
   nike: "NIKE",
   adidas: "ADIDAS",
   supreme: "SUPREME",
   hats: "HATS",
+  all: "ALL PRODUCTS",
 };
 
 const FILTERS: { href: string; label: string }[] = [
-  { href: "/shop", label: "ALL" },
+  { href: "/shop/all", label: "ALL" },
   { href: "/shop/nike", label: "NIKE" },
   { href: "/shop/adidas", label: "ADIDAS" },
   { href: "/shop/supreme", label: "SUPREME" },
@@ -29,7 +30,7 @@ export default async function Brand({ params }: { params: Promise<{ brand: strin
   const { brand } = await params;
   if (!(BRANDS as readonly string[]).includes(brand)) notFound();
   const all = await loadProducts();
-  const products = all.filter(p => p.brand.slug === brand);
+  const products = brand === "all" ? all : all.filter(p => p.brand.slug === brand);
   const label = BRAND_LABEL[brand];
   return (
     <main className="flex-grow">
@@ -39,7 +40,7 @@ export default async function Brand({ params }: { params: Promise<{ brand: strin
         </h1>
         <div className="flex flex-wrap gap-2 mb-2">
           {FILTERS.map(f => {
-            const active = (f.href === "/shop" && brand === "") || f.href === `/shop/${brand}`;
+            const active = (f.href === "/shop/all" && brand === "all") || f.href === `/shop/${brand}`;
             return (
               <Link
                 key={f.href}
@@ -67,29 +68,61 @@ export default async function Brand({ params }: { params: Promise<{ brand: strin
       </section>
 
       <section className="w-full px-5 sm:px-8 pb-16 sm:pb-24 bg-paper">
-        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-10 sm:gap-y-12">
-          {products.map(p => (
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+          {products.map((p) => (
             <Link
               key={p.slug}
               href={`/product/${p.slug}`}
-              className="group block border border-transparent hover:border-accent transition-colors duration-200"
+              className="group relative flex flex-col bg-white rounded-2xl overflow-hidden border border-ink/5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.08)] hover:-translate-y-1.5 transition-all duration-500 ease-out"
             >
-              <div className="aspect-square bg-white mb-4 relative overflow-hidden flex items-center justify-center">
-                <Image
-                  src={p.imageUrl}
-                  alt={p.name}
-                  fill
-                  className="object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-500"
-                />
-              </div>
-              <div className="px-1 flex flex-col gap-1">
-                <span className="font-label text-[11px] tracking-widest uppercase text-ink/50">
-                  {label}
+              {/* Accent line — reveals on hover */}
+              <div className="absolute top-0 left-0 right-0 h-[3px] bg-accent scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left z-20" />
+
+              {/* Image area */}
+              <div className="relative aspect-square bg-[#FAFAFA] overflow-hidden flex items-center justify-center">
+                {/* Brand badge — frosted glass */}
+                <span className="absolute top-4 right-4 z-10 font-label text-[9px] uppercase tracking-[0.18em] bg-white/90 backdrop-blur-md text-ink/80 px-3.5 py-1.5 rounded-full font-semibold border border-ink/[0.06]">
+                  {p.brand.name}
                 </span>
-                <h3 className="font-headline text-lg tracking-tight uppercase text-ink leading-tight">
+
+                {/* Product image */}
+                <div className="w-full h-full relative">
+                  <Image
+                    src={p.imageUrl}
+                    alt={p.name}
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                  />
+                </div>
+
+                {/* Details indicator — slides up on hover */}
+                <div className="absolute bottom-0 inset-x-0 flex justify-center pb-5 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out z-10">
+                  <span className="inline-flex items-center gap-2 bg-ink text-white font-label text-[10px] uppercase tracking-[0.18em] px-6 py-2.5 rounded-full font-semibold shadow-lg">
+                    VIEW DETAILS
+                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  </span>
+                </div>
+
+                {/* Hover dim overlay */}
+                <div className="absolute inset-0 bg-black/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+              </div>
+
+              {/* Product info */}
+              <div className="flex flex-col gap-2 px-5 py-5 border-t border-ink/5 bg-white">
+                <span className="font-label text-[10px] tracking-widest uppercase text-ink/40 font-semibold">
+                  {p.brand.name}
+                </span>
+                <h3 className="font-headline text-lg font-bold uppercase tracking-tight text-ink leading-snug line-clamp-2 min-h-[2.4em]">
                   {p.name}
                 </h3>
-                {formatPrice(p) && <p className="font-body text-sm text-ink mt-1">{formatPrice(p)}</p>}
+                {formatPrice(p) && (
+                  <div className="flex items-center gap-2.5 mt-1">
+                    <span className="w-[3px] h-4 bg-accent rounded-full" />
+                    <p className="font-label text-[14px] font-bold text-ink tracking-wide">
+                      {formatPrice(p)}
+                    </p>
+                  </div>
+                )}
               </div>
             </Link>
           ))}

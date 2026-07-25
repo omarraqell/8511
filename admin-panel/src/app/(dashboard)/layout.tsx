@@ -1,6 +1,5 @@
-import { isAdminAuthenticated } from "@/app/actions/admin";
+import { isAdminAuthenticated, adminLogout } from "@/app/actions/admin";
 import { redirect } from "next/navigation";
-import { adminLogout } from "@/app/actions/admin";
 import SidebarNav from "@/components/SidebarNav";
 import AdminHeader from "@/components/AdminHeader";
 
@@ -15,21 +14,15 @@ export default async function AdminDashboardLayout({
     redirect("/login");
   }
 
-  async function handleLogout() {
-    "use server";
-    await adminLogout();
-    redirect("/login");
-  }
-
   return (
     <div className="min-h-screen bg-[#F9F9F9] text-[#0A0A0A] flex flex-col md:flex-row font-body">
       {/* Sidebar Nav */}
-      <SidebarNav onLogout={handleLogout} />
+      <SidebarNav onLogout={adminLogout} />
 
       {/* Main Container */}
       <div className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
         {/* Top Header Bar */}
-        <AdminHeader onLogout={handleLogout} />
+        <AdminHeader onLogout={adminLogout} />
 
         {/* Main Page Content */}
         <main className="flex-grow flex flex-col bg-[#F9F9F9] pt-[152px] md:pt-[144px] lg:pt-[72px]">

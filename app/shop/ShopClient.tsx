@@ -333,9 +333,6 @@ export default function ShopClient({ initialProducts }: ShopClientProps) {
                   <option value="price_asc">PRICE: LOW TO HIGH</option>
                   <option value="price_desc">PRICE: HIGH TO LOW</option>
                 </select>
-                <span className="material-symbols-outlined absolute right-0 top-0.5 text-gray-500 text-xs pointer-events-none">
-                  expand_more
-                </span>
               </div>
             </div>
 

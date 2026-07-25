@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { Prisma } from "@prisma/client";
+import fs from "node:fs/promises";
+import path from "node:path";
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@8511.com";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin8511";
@@ -46,6 +48,7 @@ interface ProductInput {
     sizeEu: string;
     stock: number;
   }[];
+  images?: string[];
 }
 
 export async function addProduct(data: ProductInput) {
@@ -93,6 +96,17 @@ export async function addProduct(data: ProductInput) {
         stock: v.stock,
         price: new Prisma.Decimal(data.basePrice),
       },
+    });
+  }
+
+  // Create additional images
+  if (data.images && data.images.length > 0) {
+    await prisma.productImage.createMany({
+      data: data.images.map((url, idx) => ({
+        productId: product.id,
+        url,
+        sortOrder: idx,
+      })),
     });
   }
 
@@ -173,6 +187,21 @@ export async function updateProduct(id: number, data: ProductInput) {
     });
   }
 
+  // Sync additional images
+  await prisma.productImage.deleteMany({
+    where: { productId: id },
+  });
+
+  if (data.images && data.images.length > 0) {
+    await prisma.productImage.createMany({
+      data: data.images.map((url, idx) => ({
+        productId: id,
+        url,
+        sortOrder: idx,
+      })),
+    });
+  }
+
   revalidatePath("/");
   return { success: true };
 }
@@ -242,4 +271,42 @@ export async function updateInquiryStatus(id: number, status: string) {
 
   revalidatePath("/inquiries");
   return { success: true };
+}
+
+export async function uploadImage(formData: FormData) {
+  try {
+    if (!(await isAdminAuthenticated())) {
+      throw new Error("Unauthorized");
+    }
+
+    const file = formData.get("file") as File;
+    if (!file) {
+      throw new Error("No file uploaded");
+    }
+
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+
+    // admin-panel process.cwd() is 8511/admin-panel
+    const adminUploadDir = path.join(process.cwd(), "public", "uploads");
+    // Storefront's public folder is at 8511/public
+    const storefrontUploadDir = path.join(process.cwd(), "..", "public", "uploads");
+    
+    // Ensure directories exist
+    try { await fs.mkdir(adminUploadDir, { recursive: true }); } catch (e) {}
+    try { await fs.mkdir(storefrontUploadDir, { recursive: true }); } catch (e) {}
+    
+    const filename = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "")}`;
+    const adminFilepath = path.join(adminUploadDir, filename);
+    const storefrontFilepath = path.join(storefrontUploadDir, filename);
+    
+    // Write to both so both apps can serve the image locally
+    await fs.writeFile(adminFilepath, buffer);
+    await fs.writeFile(storefrontFilepath, buffer);
+    
+    return { success: true, url: `/uploads/${filename}` };
+  } catch (error: any) {
+    console.error("Upload Error:", error);
+    return { success: false, error: error.message || "Failed to upload image" };
+  }
 }

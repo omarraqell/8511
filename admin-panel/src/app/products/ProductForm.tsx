@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { addProduct, updateProduct } from "@/app/actions/admin";
+import { addProduct, updateProduct, uploadImage } from "@/app/actions/admin";
 import { useToast } from "@/lib/toast";
 
 interface VariantInput {
@@ -21,6 +21,7 @@ interface ProductFormProps {
     imageUrl: string;
     basePrice: number;
     variants: VariantInput[];
+    images?: string[];
   };
   brands: { name: string; slug: string }[];
 }
@@ -32,19 +33,93 @@ const PRESET_OS = ["OS"];
 export default function ProductForm({ productId, initialData, brands }: ProductFormProps) {
   const router = useRouter();
   const { showToast } = useToast();
+  
+  // State variables
   const [name, setName] = useState(initialData?.name || "");
   const [slug, setSlug] = useState(initialData?.slug || "");
   const [brandName, setBrandName] = useState(initialData?.brandName || "");
   const [isNewBrand, setIsNewBrand] = useState(false);
   const [newBrandName, setNewBrandName] = useState("");
   const [description, setDescription] = useState(initialData?.description || "");
-  const [imageUrl, setImageUrl] = useState(initialData?.imageUrl || "");
   const [basePrice, setBasePrice] = useState(initialData?.basePrice ? String(initialData.basePrice) : "");
   const [variants, setVariants] = useState<VariantInput[]>(initialData?.variants || []);
+  const [status, setStatus] = useState("active");
+  const [category, setCategory] = useState("FOOTWEAR");
+  const [color, setColor] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [showSizeModal, setShowSizeModal] = useState(false);
   const [customSizeInput, setCustomSizeInput] = useState("");
+  const [activeVariantType, setActiveVariantType] = useState("Size");
+
+  // Local storage synced lists
+  const [localBrands, setLocalBrands] = useState<{name: string, slug: string}[]>([]);
+  const [localCategories, setLocalCategories] = useState<{name: string, slug: string}[]>([]);
+  const [localColors, setLocalColors] = useState<{name: string, hex: string}[]>([]);
+  const [localVariants, setLocalVariants] = useState<{name: string, type?: string, values?: string[]}[]>([]);
+  
+  useEffect(() => {
+    try {
+      const storedBrands = localStorage.getItem("store_brands");
+      if (storedBrands) setLocalBrands(JSON.parse(storedBrands));
+      
+      const storedCats = localStorage.getItem("store_categories");
+      if (storedCats) setLocalCategories(JSON.parse(storedCats));
+      
+      const storedColors = localStorage.getItem("store_colors");
+      if (storedColors) setLocalColors(JSON.parse(storedColors));
+      
+      const storedVars = localStorage.getItem("store_variants");
+      if (storedVars) setLocalVariants(JSON.parse(storedVars));
+    } catch (e) {}
+  }, []);
+
+  // Gallery-specific states
+  const [primaryImage, setPrimaryImage] = useState<string>(initialData?.imageUrl || "");
+  const [allImages, setAllImages] = useState<string[]>(() => {
+    const list: string[] = [];
+    if (initialData?.imageUrl) {
+      list.push(initialData.imageUrl);
+    }
+    if (initialData?.images) {
+      initialData.images.forEach(img => {
+        if (!list.includes(img)) {
+          list.push(img);
+        }
+      });
+    }
+    return list;
+  });
+  const [newImageUrl, setNewImageUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
+
+  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const res = await uploadImage(formData);
+      if (res.success && res.url) {
+        const updated = [...allImages, res.url];
+        setAllImages(updated);
+        if (!primaryImage) {
+          setPrimaryImage(res.url);
+        }
+        showToast("Image uploaded successfully", "success");
+      } else {
+        showToast(res.error || "Upload failed", "warning");
+      }
+    } catch (err: any) {
+      showToast(err.message || "Error uploading image", "warning");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  }
 
   function slugFromName(value: string) {
     return value
@@ -61,11 +136,7 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
       }
     }
     setVariants(newVariants);
-  }
-
-  function addCustomSize() {
-    setShowSizeModal(true);
-    setCustomSizeInput("");
+    showToast(`${presets.length} sizes added to draft list`, "success");
   }
 
   function submitCustomSize() {
@@ -95,6 +166,40 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
     setVariants(next);
   }
 
+  function addImage() {
+    const url = newImageUrl.trim();
+    if (!url) {
+      showToast("Please enter an image URL.", "warning");
+      return;
+    }
+    if (allImages.includes(url)) {
+      showToast("Image URL is already in the list.", "warning");
+      setNewImageUrl("");
+      return;
+    }
+    const updated = [...allImages, url];
+    setAllImages(updated);
+    if (!primaryImage) {
+      setPrimaryImage(url);
+    }
+    setNewImageUrl("");
+    showToast("Image added to gallery", "success");
+  }
+
+  function removeImage(url: string) {
+    const updated = allImages.filter(img => img !== url);
+    setAllImages(updated);
+    if (primaryImage === url) {
+      setPrimaryImage(updated[0] || "");
+    }
+    showToast("Image removed from gallery", "success");
+  }
+
+  function makePrimary(url: string) {
+    setPrimaryImage(url);
+    showToast("Primary image updated", "success");
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -119,22 +224,25 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
       slug: slug.trim(),
       brandName: activeBrand,
       description: description.trim(),
-      imageUrl: imageUrl.trim() || "/images/products/placeholder.jpg",
+      imageUrl: primaryImage || "/images/products/placeholder.jpg",
       basePrice: parseFloat(basePrice) || 0,
       variants,
+      images: allImages.filter(img => img !== primaryImage),
     };
 
     try {
       if (productId) {
         const res = await updateProduct(productId, payload);
         if (res.success) {
-          router.push("/");
+          showToast("Product updated successfully", "success");
+          router.push("/products");
           router.refresh();
         }
       } else {
         const res = await addProduct(payload);
         if (res.success) {
-          router.push("/");
+          showToast("Product created successfully", "success");
+          router.push("/products");
           router.refresh();
         }
       }
@@ -146,103 +254,59 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
   }
 
   return (
-    <form onSubmit={handleSubmit} className="p-4 sm:p-6 lg:p-12 flex-grow flex flex-col gap-6 lg:gap-8 bg-[#F9F9F9]">
-      {/* Top Breadcrumb Back Link */}
-      <div>
-        <Link 
-          href="/" 
-          className="font-label text-[10px] tracking-[0.2em] text-[#888888] hover:text-[#0A0A0A] uppercase transition-colors flex items-center gap-1.5 font-bold"
-        >
-          <span className="material-symbols-outlined text-[14px]">arrow_back</span>
-          BACK TO INVENTORY
-        </Link>
-      </div>
+    <form onSubmit={handleSubmit} className="p-4 sm:p-6 lg:p-8 space-y-6 bg-[#F9F9F9] min-h-screen">
+      {/* Header bar / Breadcrumb */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#E5E5E5] pb-5">
+        <div className="space-y-1">
+          <Link
+            href="/products"
+            className="group flex items-center gap-1 text-[10px] font-label font-bold text-[#888888] hover:text-[#0A0A0A] uppercase tracking-wider transition-colors"
+          >
+            <span className="material-symbols-outlined text-[14px] group-hover:-translate-x-0.5 transition-transform">
+              arrow_back
+            </span>
+            Products list
+          </Link>
+          <h1 className="font-display text-3xl font-black uppercase tracking-tight text-[#0A0A0A]">
+            {productId ? "EDIT PRODUCT" : "ADD PRODUCT"}
+          </h1>
+        </div>
 
-      {/* Header Stacked Display Title */}
-      <div>
-        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-normal text-[#0A0A0A] leading-[0.9] md:leading-[0.85] flex flex-col">
-          <span>{productId ? "EDIT" : "NEW"}</span>
-          <span>PRODUCT</span>
-        </h1>
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <Link
+            href="/products"
+            className="flex-1 sm:flex-initial text-center border border-[#E5E5E5] hover:border-[#0A0A0A] bg-white text-[#0A0A0A] px-5 py-2.5 font-label text-[10px] tracking-wider uppercase font-bold transition-all"
+          >
+            Discard
+          </Link>
+          <button
+            type="submit"
+            disabled={busy}
+            className="flex-1 sm:flex-initial bg-[#c8ff00] hover:bg-[#b5e600] text-[#0A0A0A] px-5 py-2.5 font-label text-[10px] tracking-wider uppercase font-black transition-all disabled:opacity-50"
+          >
+            {busy ? "SAVING..." : productId ? "SAVE CHANGES" : "SAVE PRODUCT"}
+          </button>
+        </div>
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-600 text-xs p-4 rounded-none font-body">
+        <div className="bg-red-50 border-l-4 border-red-500 text-red-700 text-xs p-4 rounded-none font-body">
+          <p className="font-bold uppercase tracking-wider mb-1 text-[10px]">Error occurred</p>
           {error}
         </div>
       )}
 
-      {/* Main Grid Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+      {/* Main Shopify Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* Left Column: Media (1/3 width) */}
-        <div className="flex flex-col gap-4">
-          <div className="flex justify-between items-center">
-            <span className="font-label text-[10px] tracking-[0.15em] uppercase text-[#888888] font-bold">
-              MEDIA
-            </span>
-            <span className="font-label text-[10px] tracking-[0.15em] uppercase text-[#888888]">
-              {imageUrl ? "1/1 uploaded" : "0/1 uploaded"}
-            </span>
-          </div>
-
-          {/* Media upload dropzone outline */}
-          <div className="border border-dashed border-[#CCCCCC] bg-white h-[260px] sm:h-[320px] lg:h-[360px] flex flex-col items-center justify-center p-5 sm:p-6 text-center relative group">
-            {imageUrl ? (
-              // Show preview of current image if set
-              <div className="absolute inset-0 p-4 flex items-center justify-center bg-white">
-                <img 
-                  src={imageUrl} 
-                  alt="Preview" 
-                  className="max-h-full max-w-full object-contain p-2"
-                />
-              </div>
-            ) : (
-              <div className="flex flex-col items-center">
-                <span className="material-symbols-outlined text-[48px] text-[#CCCCCC] mb-3">
-                  cloud_upload
-                </span>
-                <span className="font-display text-[14px] font-bold text-[#0A0A0A] mb-1">
-                  DROP ASSETS HERE
-                </span>
-                <span className="font-label text-[10px] text-[#888888] leading-relaxed max-w-[200px] uppercase">
-                  High-resolution JPG or PNG on neutral background
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Input field for image URL */}
-          <div className="bg-white p-4 border border-[#E5E5E5] space-y-2">
-            <label className="block font-label text-[9px] tracking-wider uppercase text-[#888888] font-bold">
-              IMAGE PATH / CLOUDINARY URL
-            </label>
-            <input
-              type="text"
-              required
-              value={imageUrl}
-              onChange={e => setImageUrl(e.target.value)}
-              className="w-full bg-[#FAFAFA] border border-[#E5E5E5] focus:border-[#0A0A0A] px-3 py-2.5 text-xs focus:outline-none transition-colors rounded-none text-[#0A0A0A]"
-              placeholder="e.g. https://res.cloudinary.com/..."
-            />
-          </div>
-        </div>
-
-        {/* Right Columns: Product Details & Sizing (2/3 width) */}
-        <div className="lg:col-span-2 bg-white border border-[#E5E5E5] p-4 sm:p-6 lg:p-8 space-y-7 lg:space-y-8">
+        {/* Left Column (2/3 width) - Title, Media, Pricing, Variants */}
+        <div className="lg:col-span-2 space-y-6">
           
-          {/* SECTION: PRODUCT DETAILS */}
-          <div className="space-y-6">
-            <div className="border-b border-[#E5E5E5] pb-2">
-              <span className="font-label text-[11px] tracking-[0.15em] uppercase text-[#0A0A0A] font-bold">
-                PRODUCT DETAILS
-              </span>
-            </div>
-
-            {/* Product Name */}
-            <div className="space-y-2">
+          {/* Card 1: Title & Description */}
+          <div className="bg-white border border-[#E5E5E5] p-6 space-y-4">
+            <div className="space-y-1">
               <label className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
-                PRODUCT NAME
+                Title
               </label>
               <input
                 type="text"
@@ -255,276 +319,508 @@ export default function ProductForm({ productId, initialData, brands }: ProductF
                     setSlug(slugFromName(nextName));
                   }
                 }}
-                className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-4 py-3 text-sm focus:outline-none transition-colors rounded-none text-[#0A0A0A]"
-                placeholder="e.g. Oversized Heavyweight Hoodie"
+                className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-3.5 py-2.5 text-sm focus:outline-none transition-colors text-[#0A0A0A]"
+                placeholder="Short Sleeve Logo Tee"
               />
             </div>
 
-            {/* URL Slug */}
-            <div className="space-y-2">
+            <div className="space-y-1">
               <label className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
-                URL SLUG
+                URL Handle (Slug)
               </label>
               <input
                 type="text"
                 required
                 value={slug}
                 onChange={e => setSlug(e.target.value)}
-                className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-4 py-3 text-sm focus:outline-none transition-colors rounded-none text-[#0A0A0A] font-mono text-xs"
-                placeholder="e.g. oversized-heavyweight-hoodie"
+                className="w-full bg-[#FAFAFA] border border-[#E5E5E5] focus:border-[#0A0A0A] px-3.5 py-2.5 text-xs font-mono focus:outline-none transition-colors text-[#666666]"
+                placeholder="short-sleeve-logo-tee"
               />
             </div>
 
-            {/* Brand Dropdown Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <label className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
-                    BRAND
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setIsNewBrand(!isNewBrand)}
-                    className="font-label text-[9px] text-[#c8ff00] bg-black px-2 py-0.5 rounded-none font-bold uppercase tracking-wider hover:opacity-85"
-                  >
-                    {isNewBrand ? "SELECT EXIST" : "+ NEW BRAND"}
-                  </button>
-                </div>
-
-                {isNewBrand ? (
-                  <input
-                    type="text"
-                    required
-                    value={newBrandName}
-                    onChange={e => setNewBrandName(e.target.value)}
-                    className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-4 py-3 text-sm focus:outline-none transition-colors rounded-none text-[#0A0A0A]"
-                    placeholder="Enter brand name"
-                  />
-                ) : (
-                  <div className="relative">
-                    <select
-                      required
-                      value={brandName}
-                      onChange={e => setBrandName(e.target.value)}
-                      className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-4 py-3 text-sm focus:outline-none transition-colors rounded-none text-[#0A0A0A] font-label uppercase tracking-widest text-[11px] appearance-none"
-                    >
-                      <option value="">SELECT BRAND</option>
-                      {brands.map(b => (
-                        <option key={b.slug} value={b.name}>
-                          {b.name.toUpperCase()}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="material-symbols-outlined absolute right-3 top-3.5 text-gray-400 pointer-events-none text-[18px]">
-                      unfold_more
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Category Dropdown */}
-              <div className="space-y-2">
-                <label className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
-                  CATEGORY
-                </label>
-                <div className="relative">
-                  <select
-                    className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-4 py-3 text-sm focus:outline-none transition-colors rounded-none text-[#0A0A0A] font-label uppercase tracking-widest text-[11px] appearance-none"
-                    defaultValue="APPAREL"
-                  >
-                    <option value="APPAREL">APPAREL</option>
-                    <option value="FOOTWEAR">FOOTWEAR</option>
-                    <option value="ACCESSORIES">ACCESSORIES</option>
-                  </select>
-                  <span className="material-symbols-outlined absolute right-3 top-3.5 text-gray-400 pointer-events-none text-[18px]">
-                    unfold_more
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Base Price */}
-            <div className="space-y-2">
+            <div className="space-y-1">
               <label className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
-                RETAIL PRICE (USD)
-              </label>
-              <div className="relative flex items-center">
-                <span className="absolute left-4 font-mono text-sm text-[#888888] pointer-events-none">
-                  $
-                </span>
-                <input
-                  type="number"
-                  step="0.01"
-                  required
-                  value={basePrice}
-                  onChange={e => setBasePrice(e.target.value)}
-                  className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] pl-8 pr-4 py-3 text-sm focus:outline-none transition-colors rounded-none text-[#0A0A0A] font-mono"
-                  placeholder="0.00"
-                />
-              </div>
-            </div>
-
-            {/* Description */}
-            <div className="space-y-2">
-              <label className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
-                DESCRIPTION
+                Description
               </label>
               <textarea
-                rows={4}
+                rows={5}
                 required
                 value={description}
                 onChange={e => setDescription(e.target.value)}
-                className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-4 py-3 text-sm focus:outline-none transition-colors rounded-none text-[#0A0A0A] font-body"
-                placeholder="Editorial copy, fit details, fabric composition..."
+                className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-3.5 py-2.5 text-sm focus:outline-none transition-colors text-[#0A0A0A] font-body"
+                placeholder="Write description copying details about fabric weight, model dimensions, fit guidelines..."
               />
             </div>
           </div>
 
-          {/* SECTION: SIZING & INVENTORY */}
-          <div className="space-y-6">
-            <div className="border-b border-[#E5E5E5] pb-3 flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3">
-              <span className="font-label text-[11px] tracking-[0.15em] uppercase text-[#0A0A0A] font-bold">
-                SIZING & INVENTORY
+          {/* Card 2: Media */}
+          <div className="bg-white border border-[#E5E5E5] p-6 space-y-6">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#0A0A0A]">
+                Product Media Gallery
+              </h3>
+              <span className="font-label text-[10px] uppercase text-[#888888]">
+                {allImages.length} {allImages.length === 1 ? "image" : "images"} uploaded
               </span>
-              <button
-                type="button"
-                onClick={addCustomSize}
-                className="w-full sm:w-auto font-label text-[10px] text-white bg-black hover:opacity-85 px-3 py-2 sm:py-1 font-bold uppercase tracking-wider"
-              >
-                + ADD CUSTOM SIZE
-              </button>
             </div>
 
-            {/* Available Size Presets */}
-            <div className="space-y-2">
-              <label className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
-                QUICK SIZE PRESETS
-              </label>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => addPresetSizes(PRESET_APPAREL)}
-                  className="border border-[#E5E5E5] hover:border-[#0A0A0A] bg-white px-4 py-2 font-label text-[10px] tracking-wider uppercase transition-colors rounded-none font-semibold text-[#0A0A0A]"
-                >
-                  APPAREL (XS-XXL)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => addPresetSizes(PRESET_SNEAKERS)}
-                  className="border border-[#E5E5E5] hover:border-[#0A0A0A] bg-white px-4 py-2 font-label text-[10px] tracking-wider uppercase transition-colors rounded-none font-semibold text-[#0A0A0A]"
-                >
-                  SNEAKERS (EU 40-46)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => addPresetSizes(PRESET_OS)}
-                  className="border border-[#E5E5E5] hover:border-[#0A0A0A] bg-white px-4 py-2 font-label text-[10px] tracking-wider uppercase transition-colors rounded-none font-semibold text-[#0A0A0A]"
-                >
-                  ONE SIZE (OS)
-                </button>
+            {/* URL Adder Input Row */}
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <input
+                  type="text"
+                  value={newImageUrl}
+                  onChange={e => setNewImageUrl(e.target.value)}
+                  onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addImage())}
+                  className="w-full bg-[#FAFAFA] border border-[#E5E5E5] focus:border-[#0A0A0A] px-3.5 py-2 text-xs focus:outline-none transition-colors text-[#0A0A0A]"
+                  placeholder="Paste Cloudinary URL or image address here..."
+                />
+              </div>
+              <button
+                type="button"
+                onClick={addImage}
+                className="bg-black hover:bg-[#222222] text-white text-[10px] font-label font-bold uppercase tracking-wider px-4 py-2 transition-colors whitespace-nowrap"
+              >
+                + Add Link
+              </button>
+            </div>
+            
+            <div className="flex items-center gap-4">
+              <div className="h-[1px] flex-1 bg-[#E5E5E5]" />
+              <span className="font-label text-[10px] uppercase text-[#888888] font-bold">OR</span>
+              <div className="h-[1px] flex-1 bg-[#E5E5E5]" />
+            </div>
+
+            {/* File Upload Row */}
+            <div className="relative">
+              <input 
+                type="file" 
+                accept="image/*" 
+                onChange={handleFileUpload}
+                disabled={uploading}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10"
+              />
+              <div className="border-2 border-dashed border-[#E5E5E5] hover:border-[#0A0A0A] bg-[#FAFAFA] py-6 flex flex-col items-center justify-center text-center transition-colors">
+                 <span className="material-symbols-outlined text-[24px] text-[#0A0A0A] mb-2">upload</span>
+                 <span className="font-label text-xs font-bold uppercase tracking-wider text-[#0A0A0A]">
+                   {uploading ? "Uploading..." : "Upload from device"}
+                 </span>
+                 <span className="text-[10px] text-[#888888] mt-1 font-body uppercase tracking-wider">Click or drag & drop an image</span>
               </div>
             </div>
 
-            {/* Size Variants Grid / Stock input */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 max-h-[360px] md:max-h-[300px] overflow-y-auto pr-1">
+            {/* Image Grid */}
+            {allImages.length === 0 ? (
+              <div className="border border-dashed border-[#CCCCCC] bg-[#FAFAFA] py-12 flex flex-col items-center justify-center text-center">
+                <span className="material-symbols-outlined text-[36px] text-[#888888] mb-2">
+                  collections
+                </span>
+                <span className="font-display text-xs font-bold text-[#0A0A0A] uppercase tracking-wide">
+                  No images added yet
+                </span>
+                <span className="font-label text-[9px] text-[#888888] uppercase tracking-wider mt-1">
+                  Paste a URL link above to populate the image list
+                </span>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                {allImages.map((url, index) => {
+                  const isPrimary = url === primaryImage;
+                  return (
+                    <div
+                      key={url}
+                      className={`relative group bg-[#FAFAFA] border transition-all aspect-square flex flex-col justify-between overflow-hidden ${
+                        isPrimary
+                          ? "border-[#c8ff00] ring-2 ring-[#c8ff00]/30 shadow-md"
+                          : "border-[#E5E5E5] hover:border-[#888888]"
+                      }`}
+                    >
+                      {/* Image Preview Container */}
+                      <div className="flex-1 p-2 flex items-center justify-center overflow-hidden bg-white">
+                        <img
+                          src={url}
+                          alt={`Gallery photo ${index + 1}`}
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      </div>
+
+                      {/* Primary Indicator Badge */}
+                      {isPrimary && (
+                        <div className="absolute top-2 left-2 bg-[#c8ff00] text-[#0A0A0A] font-label text-[8px] font-black uppercase px-2 py-0.5 tracking-wider shadow-sm flex items-center gap-1 z-20">
+                          <span className="material-symbols-outlined text-[10px] font-black">done</span>
+                          Primary
+                        </div>
+                      )}
+
+                      {/* Bottom Action overlay (hover/always active on mobile) */}
+                      <div className="border-t border-[#E5E5E5] bg-white p-1.5 flex justify-between items-center gap-1 z-10">
+                        {isPrimary ? (
+                          <span className="text-[8px] font-label font-bold text-[#888888] uppercase tracking-wider pl-1">
+                            Cover Image
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => makePrimary(url)}
+                            className="text-[8px] font-label font-bold text-[#0A0A0A] hover:underline uppercase tracking-wider pl-1 text-left transition-colors"
+                          >
+                            Set Primary
+                          </button>
+                        )}
+                        
+                        <button
+                          type="button"
+                          onClick={() => removeImage(url)}
+                          className="text-red-500 hover:text-red-700 flex items-center p-1 rounded-sm hover:bg-red-50 transition-colors"
+                          title="Delete image"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">delete</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Card 3: Pricing */}
+          <div className="bg-white border border-[#E5E5E5] p-6 space-y-4">
+            <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#0A0A0A]">
+              Pricing Model
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
+                  Retail Price (JOD)
+                </label>
+                <div className="relative flex items-center">
+                  <span className="absolute left-3 font-mono text-xs text-[#888888] pointer-events-none">
+                    JOD
+                  </span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    required
+                    value={basePrice}
+                    onChange={e => setBasePrice(e.target.value)}
+                    className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] pl-12 pr-3 py-2 text-sm focus:outline-none transition-colors text-[#0A0A0A] font-mono"
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
+                  Compare At Price (JOD)
+                </label>
+                <div className="relative flex items-center">
+                  <span className="absolute left-3 font-mono text-xs text-[#888888] pointer-events-none">
+                    JOD
+                  </span>
+                  <input
+                    type="text"
+                    disabled
+                    className="w-full bg-[#FAFAFA] border border-[#E5E5E5] pl-12 pr-3 py-2 text-sm focus:outline-none text-[#888888] font-mono"
+                    placeholder="—"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Card 4: Product Variants */}
+          <div className="bg-white border border-[#E5E5E5] p-6 space-y-6">
+            <div className="flex justify-between items-center border-b border-[#E5E5E5] pb-3">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#0A0A0A]">
+                Product Variants
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowSizeModal(true)}
+                className="bg-[#0A0A0A] text-white hover:bg-[#222222] font-label text-[9px] uppercase tracking-wider font-bold px-3 py-1.5 transition-all"
+              >
+                + Add {activeVariantType}
+              </button>
+            </div>
+
+            {/* Select Variant Type */}
+            <div className="space-y-2">
+              <span className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
+                Select Variant Type
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {(localVariants.length > 0 ? localVariants : [{ name: "Size" }]).map(v => (
+                  <button
+                    key={v.name}
+                    type="button"
+                    onClick={() => setActiveVariantType(v.name)}
+                    className={`border px-3.5 py-1.5 font-label text-[9px] tracking-wider uppercase font-bold transition-colors ${
+                      activeVariantType === v.name
+                        ? "border-[#0A0A0A] bg-[#0A0A0A] text-white"
+                        : "border-[#E5E5E5] hover:border-[#0A0A0A] bg-white text-[#0A0A0A]"
+                    }`}
+                  >
+                    {v.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Variant Draft List Grid */}
+            <div className="space-y-3">
+              <span className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
+                Active {activeVariantType} List ({variants.length})
+              </span>
+
               {variants.length === 0 ? (
-                <div className="md:col-span-2 text-center py-8 border border-[#E5E5E5] text-[#888888] text-xs font-body">
-                  No size variants added yet. Select a preset or add a custom size.
+                <div className="text-center py-8 border border-dashed border-[#CCCCCC] text-[#888888] text-xs font-body">
+                  No options added yet for {activeVariantType}. Click the add button above.
                 </div>
               ) : (
-                variants.map((v, i) => (
-                  <div
-                    key={v.sizeEu}
-                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-[#E5E5E5] p-3 bg-[#FAFAFA]"
-                  >
-                    <div className="font-mono text-sm font-bold text-[#0A0A0A]">
-                      {v.sizeEu}
-                    </div>
-
-                    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
-                      <span className="font-label text-[9px] tracking-wider text-[#888888] font-bold">
-                        STOCK:
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto pr-1">
+                  {variants.map((v, i) => (
+                    <div
+                      key={v.sizeEu}
+                      className="flex items-center justify-between border border-[#E5E5E5] p-3 bg-[#FAFAFA]"
+                    >
+                      <span className="font-mono text-sm font-black text-[#0A0A0A] truncate pr-2">
+                        {v.sizeEu}
                       </span>
-                      <input
-                        type="number"
-                        required
-                        min="0"
-                        value={v.stock}
-                        onChange={e => updateVariantStock(i, parseInt(e.target.value) || 0)}
-                        className="w-20 sm:w-16 bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-2 py-1 text-center font-mono text-xs focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeVariant(i)}
-                        className="text-red-500 hover:text-red-700 font-label text-[9px] tracking-wider uppercase font-bold"
-                      >
-                        REMOVE
-                      </button>
+                      
+                      <div className="flex items-center gap-3 flex-shrink-0">
+                        <span className="font-label text-[9px] tracking-wider text-[#888888] font-bold">
+                          STOCK:
+                        </span>
+                        <input
+                          type="number"
+                          required
+                          min="0"
+                          value={v.stock}
+                          onChange={e => updateVariantStock(i, parseInt(e.target.value) || 0)}
+                          className="w-16 bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-2 py-1 text-center font-mono text-xs focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeVariant(i)}
+                          className="text-red-500 hover:text-red-700 font-label text-[9px] tracking-wider uppercase font-bold"
+                        >
+                          REMOVE
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+        </div>
+
+        {/* Right Column (1/3 width) - Status, Organization */}
+        <div className="space-y-6">
+          
+          {/* Card 5: Status Option */}
+          <div className="bg-white border border-[#E5E5E5] p-6 space-y-4">
+            <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#0A0A0A]">
+              Status
+            </h3>
+            
+            <div className="relative">
+              <select
+                value={status}
+                onChange={e => setStatus(e.target.value)}
+                className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-3.5 py-2.5 text-xs font-label uppercase tracking-widest font-bold text-[#0A0A0A] appearance-none"
+              >
+                <option value="active">Active (Visible)</option>
+                <option value="draft">Draft (Hidden)</option>
+              </select>
+            </div>
+            
+            <p className="text-[10px] text-[#888888] leading-relaxed uppercase">
+              Control availability. Draft products are not browsable by store customers.
+            </p>
+          </div>
+
+          {/* Card 6: Organization */}
+          <div className="bg-white border border-[#E5E5E5] p-6 space-y-5">
+            <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#0A0A0A]">
+              Organization
+            </h3>
+
+            {/* Brand section */}
+            <div className="space-y-2">
+              <div className="flex justify-between items-center">
+                <label className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
+                  Brand / Vendor
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setIsNewBrand(!isNewBrand)}
+                  className="font-label text-[9px] text-white bg-black px-2 py-0.5 font-bold uppercase tracking-wider hover:opacity-85"
+                >
+                  {isNewBrand ? "EXISTING" : "+ NEW BRAND"}
+                </button>
+              </div>
+
+              {isNewBrand ? (
+                <input
+                  type="text"
+                  required
+                  value={newBrandName}
+                  onChange={e => setNewBrandName(e.target.value)}
+                  className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-3.5 py-2.5 text-sm focus:outline-none transition-colors text-[#0A0A0A]"
+                  placeholder="Enter brand name"
+                />
+              ) : (
+                <div className="relative">
+                  <select
+                    required
+                    value={brandName}
+                    onChange={e => setBrandName(e.target.value)}
+                    className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-3.5 py-2.5 text-xs font-label uppercase tracking-widest text-[#0A0A0A] appearance-none"
+                  >
+                    <option value="">SELECT BRAND</option>
+                    {(localBrands.length > 0 ? localBrands : brands).map((b: any) => (
+                      <option key={b.name} value={b.name}>
+                        {b.name.toUpperCase()}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               )}
             </div>
 
-          </div>
+            {/* Category section */}
+            <div className="space-y-2">
+              <label className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
+                Category
+              </label>
+              <div className="relative">
+                <select
+                  value={category}
+                  onChange={e => setCategory(e.target.value)}
+                  className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-3.5 py-2.5 text-xs font-label uppercase tracking-widest text-[#0A0A0A] appearance-none"
+                >
+                  {localCategories.length > 0 ? (
+                    localCategories.map(c => (
+                      <option key={c.slug || c.name} value={c.name.toUpperCase()}>{c.name.toUpperCase()}</option>
+                    ))
+                  ) : (
+                    <>
+                      <option value="FOOTWEAR">FOOTWEAR</option>
+                      <option value="APPAREL">APPAREL</option>
+                      <option value="ACCESSORIES">ACCESSORIES</option>
+                    </>
+                  )}
+                </select>
+              </div>
+            </div>
 
-          {/* Form Actions */}
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 sm:gap-4 border-t border-[#E5E5E5] pt-6">
-            <Link
-              href="/"
-              className="w-full sm:w-auto text-center border border-[#E5E5E5] hover:border-[#0A0A0A] bg-white text-[#0A0A0A] px-8 py-3.5 font-label text-xs tracking-wider uppercase transition-colors rounded-none font-semibold"
-            >
-              CANCEL
-            </Link>
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full sm:w-auto bg-[#0A0A0A] hover:bg-[#222222] text-white px-8 py-3.5 font-label text-xs tracking-wider uppercase font-bold transition-all rounded-none disabled:opacity-50"
-            >
-              {busy ? "SAVING..." : productId ? "SAVE PRODUCT" : "CREATE PRODUCT"}
-            </button>
+            {/* Color section */}
+            <div className="space-y-2">
+              <label className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold">
+                Color
+              </label>
+              <div className="relative">
+                <select
+                  value={color}
+                  onChange={e => setColor(e.target.value)}
+                  className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-3.5 py-2.5 text-xs font-label uppercase tracking-widest text-[#0A0A0A] appearance-none"
+                >
+                  <option value="">NO SPECIFIC COLOR</option>
+                  {localColors.map(c => (
+                    <option key={c.name} value={c.name.toUpperCase()}>{c.name.toUpperCase()}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Collection tags info placeholder */}
+            <div className="pt-2 border-t border-[#FAFAFA]">
+              <span className="block font-label text-[9px] tracking-widest uppercase text-[#888888] font-bold mb-1">
+                Automatic collections
+              </span>
+              <p className="text-[9px] text-[#888888] uppercase tracking-wider">
+                Product will be automatically included in its brand collection list page.
+              </p>
+            </div>
           </div>
 
         </div>
 
       </div>
 
-      {/* Custom Size Modal */}
+      {/* Modal for adding custom variant option */}
       {showSizeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white border border-[#E5E5E5] rounded-md shadow-lg max-w-sm w-full p-8">
-            <h3 className="font-display text-lg font-bold text-[#0A0A0A] mb-4 uppercase">
-              ADD CUSTOM SIZE
-            </h3>
-            <p className="text-xs text-[#666666] mb-6 font-body">
-              Enter a custom size (e.g. 42.5, M, OS)
-            </p>
-            <input
-              type="text"
-              value={customSizeInput}
-              onChange={e => setCustomSizeInput(e.target.value)}
-              onKeyDown={e => e.key === "Enter" && submitCustomSize()}
-              placeholder="e.g. 42.5, M, OS"
-              autoFocus
-              className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-4 py-3 text-sm focus:outline-none transition-colors rounded-none text-[#0A0A0A] mb-6"
-            />
-            <div className="flex gap-3 justify-end">
+          <div className="bg-white border border-[#E5E5E5] rounded-none shadow-lg max-w-sm w-full p-8 space-y-4">
+            <div>
+              <h3 className="font-display text-lg font-bold text-[#0A0A0A] uppercase">
+                Add {activeVariantType} Option
+              </h3>
+              <p className="text-[11px] text-[#888888] uppercase tracking-wider font-body">
+                Specify a custom value for {activeVariantType} (e.g. Red, XL, 42.5).
+              </p>
+            </div>
+            {activeVariantType.toLowerCase() === "color" && localColors.length > 0 ? (
+              <select
+                value={customSizeInput}
+                onChange={e => setCustomSizeInput(e.target.value)}
+                autoFocus
+                className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-4 py-3 text-sm focus:outline-none transition-colors text-[#0A0A0A] appearance-none"
+              >
+                <option value="">Select a color...</option>
+                {localColors.map(c => (
+                  <option key={c.name} value={c.name.toUpperCase()}>{c.name.toUpperCase()}</option>
+                ))}
+              </select>
+            ) : (() => {
+              const activeConfig = localVariants.find(v => v.name === activeVariantType);
+              if (activeConfig && activeConfig.values && activeConfig.values.length > 0) {
+                return (
+                  <select
+                    value={customSizeInput}
+                    onChange={e => setCustomSizeInput(e.target.value)}
+                    autoFocus
+                    className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-4 py-3 text-sm focus:outline-none transition-colors text-[#0A0A0A] appearance-none"
+                  >
+                    <option value="">Select {activeVariantType}...</option>
+                    {activeConfig.values.map(val => (
+                      <option key={val} value={val.toUpperCase()}>{val.toUpperCase()}</option>
+                    ))}
+                  </select>
+                );
+              }
+              return (
+                <input
+                  type="text"
+                  value={customSizeInput}
+                  onChange={e => setCustomSizeInput(e.target.value)}
+                  onKeyDown={e => e.key === "Enter" && submitCustomSize()}
+                  placeholder="e.g. Value"
+                  autoFocus
+                  className="w-full bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] px-4 py-3 text-sm focus:outline-none transition-colors text-[#0A0A0A]"
+                />
+              );
+            })()}
+            <div className="flex gap-3 justify-end pt-2">
               <button
                 type="button"
                 onClick={() => {
                   setShowSizeModal(false);
                   setCustomSizeInput("");
                 }}
-                className="border border-[#E5E5E5] hover:border-[#0A0A0A] bg-white text-[#0A0A0A] px-6 py-2.5 font-label text-xs tracking-wider uppercase transition-colors rounded-none font-semibold"
+                className="border border-[#E5E5E5] hover:border-[#0A0A0A] bg-white text-[#0A0A0A] px-5 py-2.5 font-label text-xs tracking-wider uppercase transition-colors font-semibold"
               >
-                CANCEL
+                Cancel
               </button>
               <button
                 type="button"
                 onClick={submitCustomSize}
-                className="bg-[#0A0A0A] hover:bg-[#222222] text-white px-6 py-2.5 font-label text-xs tracking-wider uppercase font-bold transition-all rounded-none"
+                className="bg-[#0A0A0A] hover:bg-[#222222] text-white px-5 py-2.5 font-label text-xs tracking-wider uppercase font-bold transition-all"
               >
-                ADD SIZE
+                Add Option
               </button>
             </div>
           </div>
