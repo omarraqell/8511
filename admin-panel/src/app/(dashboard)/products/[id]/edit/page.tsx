@@ -20,6 +20,11 @@ export default async function EditProductPage({
     where: { id: productId },
     include: {
       brand: true,
+      images: {
+        orderBy: {
+          sortOrder: "asc",
+        },
+      },
       variants: {
         orderBy: {
           sizeEu: "asc",
@@ -49,6 +54,7 @@ export default async function EditProductPage({
       sizeEu: v.sizeEu,
       stock: v.stock,
     })),
+    images: product.images.map(img => img.url),
   };
 
   return (

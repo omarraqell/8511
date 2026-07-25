@@ -264,9 +264,6 @@ export default function InquiriesClient({ initialInquiries }: InquiriesClientPro
                             <option value="contacted">CONTACTED</option>
                             <option value="resolved">RESOLVED</option>
                           </select>
-                          <span className="material-symbols-outlined absolute right-1.5 top-2 text-[#999999] pointer-events-none text-[12px] font-bold">
-                            unfold_more
-                          </span>
                         </div>
                       </td>
                     </tr>

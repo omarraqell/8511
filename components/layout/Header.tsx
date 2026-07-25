@@ -140,17 +140,17 @@ export default function Header() {
       </div>
 
       <div
-        className={`md:hidden overflow-hidden border-t border-[#E5E5E5] bg-white transition-[max-height,opacity] duration-300 ${
-          menuOpen ? "max-h-[520px] opacity-100" : "max-h-0 opacity-0"
+        className={`absolute top-full left-0 w-full md:hidden bg-white shadow-[0_20px_40px_rgba(0,0,0,0.08)] border-t border-[#E5E5E5] transition-all duration-300 ease-out origin-top ${
+          menuOpen ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-2 pointer-events-none"
         }`}
       >
-        <nav className="flex flex-col px-4 py-4">
+        <nav className="flex flex-col px-6 py-4">
           {NAV.map(n => (
             <Link
               key={n.href}
               href={n.href}
-              className={`border-b border-[#E5E5E5] py-4 font-label text-xs font-bold uppercase tracking-[0.18em] ${
-                isActive(n.href) ? "text-[#0A0A0A]" : "text-[#555555]"
+              className={`border-b border-[#E5E5E5]/60 py-4 font-label text-xs font-bold uppercase tracking-[0.18em] transition-colors ${
+                isActive(n.href) ? "text-[#0A0A0A]" : "text-[#555555] hover:text-[#0A0A0A]"
               }`}
             >
               {n.label}
@@ -158,24 +158,24 @@ export default function Header() {
           ))}
           <button
             type="button"
-            className="flex items-center gap-2 border-b border-[#E5E5E5] py-4 text-left font-label text-xs font-bold uppercase tracking-[0.18em] text-[#555555] sm:hidden"
+            className="flex items-center gap-2 border-b border-[#E5E5E5]/60 py-4 text-left font-label text-xs font-bold uppercase tracking-[0.18em] text-[#555555] hover:text-[#0A0A0A] transition-colors sm:hidden"
           >
             <span className="material-symbols-outlined text-[18px]">search</span>
-            Search
+            SEARCH
           </button>
           {displayName ? (
             <button
               onClick={logout}
-              className="py-4 text-left font-label text-xs font-bold uppercase tracking-[0.18em] text-[#555555]"
+              className="py-4 text-left font-label text-xs font-bold uppercase tracking-[0.18em] text-[#555555] hover:text-[#DA291C] transition-colors"
             >
-              Log out
+              LOG OUT
             </button>
           ) : (
             <Link
               href="/login"
-              className="py-4 font-label text-xs font-bold uppercase tracking-[0.18em] text-[#555555] sm:hidden"
+              className="py-4 font-label text-xs font-bold uppercase tracking-[0.18em] text-[#555555] hover:text-[#0A0A0A] transition-colors sm:hidden"
             >
-              Log in
+              LOG IN
             </Link>
           )}
         </nav>

@@ -7,29 +7,29 @@
  */
 
 const BRANDS = [
-  { name: "NIKE", style: "font-black text-[26px] tracking-[0.08em] italic" },
-  { name: "ADIDAS", style: "font-black text-[22px] tracking-[0.22em]" },
-  { name: "JORDAN", style: "font-black text-[22px] tracking-[0.18em]" },
-  { name: "SUPREME", style: "font-black text-[22px] tracking-[0.14em] italic" },
-  { name: "NEW ERA", style: "font-black text-[20px] tracking-[0.20em]" },
-  { name: "VON DUTCH", style: "font-black text-[20px] tracking-[0.12em] italic" },
-  { name: "ADEEN", style: "font-black text-[20px] tracking-[0.24em]" },
+  { name: "NIKE", style: "font-black text-[28px] tracking-[-0.04em] italic uppercase" },
+  { name: "adidas", style: "font-black text-[26px] tracking-[-0.02em] lowercase" },
+  { name: "JORDAN", style: "font-bold text-[24px] tracking-[0.2em] uppercase" },
+  { name: "Supreme", style: "font-bold text-[20px] tracking-[-0.05em] italic bg-[#DA291C] text-white px-3 py-1 rounded-[2px]" },
+  { name: "NEW ERA", style: "font-black text-[24px] tracking-[0.05em] uppercase" },
+  { name: "VON DUTCH", style: "font-black text-[24px] tracking-tight uppercase" },
+  { name: "ADEEN", style: "font-black text-[26px] tracking-[0.1em] uppercase" },
 ];
 
-/* Thin vertical separator */
+/* Premium star separator */
 function Sep() {
-  return <span className="w-px h-5 bg-white/20 flex-shrink-0" />;
+  return <span className="text-[#c8ff00]/40 text-[14px] mx-8 flex-shrink-0">✦</span>;
 }
 
 /* One full set of all brands */
 function LogoSet() {
   return (
-    <div className="flex items-center gap-10 px-5">
-      {BRANDS.map((b) => (
-        <div key={b.name} className="flex items-center gap-10">
+    <div className="flex items-center px-4">
+      {BRANDS.map((b, i) => (
+        <div key={b.name + i} className="flex items-center">
           <span
-            className={`leading-none whitespace-nowrap select-none ${b.style}`}
-            style={{ fontFamily: '"Bebas Neue", "Inter", system-ui, sans-serif' }}
+            className={`leading-none whitespace-nowrap select-none hover:text-[#c8ff00] transition-colors duration-300 cursor-default ${b.style}`}
+            style={{ fontFamily: b.name === 'Supreme' ? 'Futura, "Bebas Neue", sans-serif' : '"Bebas Neue", "Inter", system-ui, sans-serif' }}
           >
             {b.name}
           </span>

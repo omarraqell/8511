@@ -12,13 +12,13 @@ export default function ChatWidget() {
     <>
       <button
         onClick={() => setOpen(o => !o)}
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 bg-accent text-paper rounded-full px-5 sm:px-6 py-3 sm:py-3.5 shadow-xl z-40 font-label text-[11px] tracking-wider2 hover:bg-ink transition-colors flex items-center gap-2"
+        className="group fixed bottom-4 right-4 sm:bottom-6 sm:right-6 bg-accent text-ink font-bold rounded-full px-5 sm:px-6 py-3 sm:py-3.5 shadow-xl z-40 font-label text-[11px] tracking-wider2 hover:bg-ink hover:text-paper transition-colors flex items-center gap-2"
       >
         {open ? (
           <>CLOSE ✕</>
         ) : (
           <>
-            <span className="w-1.5 h-1.5 rounded-full bg-paper animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-ink group-hover:bg-paper transition-colors animate-pulse" />
             ASK 8511
           </>
         )}
